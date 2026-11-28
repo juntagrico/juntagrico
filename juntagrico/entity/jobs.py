@@ -93,8 +93,8 @@ class AreaCoordinator(JuntagricoBaseModel):
     sort_order = models.PositiveIntegerField(_('Reihenfolge'), default=0, blank=False, null=False)
 
     class Meta:
-        verbose_name = _('Koordinator')
-        verbose_name_plural = _('Koordinatoren')
+        verbose_name = _('Koordinator (Tätigkeitsbereich)')
+        verbose_name_plural = _('Koordinatoren (Tätigkeitsbereich)')
         ordering = ['sort_order']
         constraints = [
             models.UniqueConstraint(fields=['area', 'member'], name='unique_area_member'),
