@@ -49,8 +49,16 @@ class AreaAdmin(PolymorphicInlineSupportMixin, SortableAdminMixin, AreaCoordinat
             return ['name', 'description']
 
     def get_readonly_fields(self, request, obj=None):
-        if self.has_full_view_permission(request):
+        if obj is None or self.has_full_change_permission(request):
             return super().get_readonly_fields(request, obj)
+        elif self.has_full_view_permission(request):
+            if getattr(obj, 'getting_readonly_fields', False):
+                # break recursion
+                return super().get_readonly_fields(request, obj)
+            obj.getting_readonly_fields = True
+            fields = super().get_fields(request, obj)
+            obj.getting_readonly_fields = False
+            return [f for f in fields if f not in ['description']]
         else:
             # limited access for area coordinators
             return ['name']

@@ -14,7 +14,7 @@ class ContactInlineFormSet(BaseGenericPolymorphicInlineFormSet):
         # If user can't view all members, limit options to specific members
         obj = self.instance
         member_field = form.fields.get('member')
-        if obj and member_field and not isinstance(member_field.widget, ForeignKeyRawIdWidget):
+        if obj and obj.pk and member_field and not isinstance(member_field.widget, ForeignKeyRawIdWidget):
             options = obj.get_contact_options() or Member.objects.none()
             member_field.queryset = (
                 options | Member.objects.filter(membercontact__in=obj.contact_set.all())
