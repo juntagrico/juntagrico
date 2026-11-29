@@ -4,6 +4,7 @@ from functools import cached_property
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import PermissionRequiredMixin, LoginRequiredMixin
+from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import BadRequest, ValidationError
 from django.db import transaction
 from django.db.models import (
@@ -140,6 +141,24 @@ class AccountWithoutMembershipView(MemberView):
         context = super().get_context_data(**kwargs)
         context['shares_enabled'] = Config.enable_shares()
         return context
+
+
+class MemberPrivilegedView(PermissionRequiredMixin, TitledListView):
+    """
+    Everyone who receives the email to "Alle mit Verwaltungsrechten", with their rights.
+    auth.view_user, like the email option: it shows the rights of the users in the django admin too.
+    """
+    permission_required = 'auth.view_user'
+    template_name = 'juntagrico/manage/member/privileged.html'
+    title = format_lazy(_('Aktive {members} mit Verwaltungsrechten'), members=Config.vocabulary('member_pl'))
+
+    def get_queryset(self):
+        return Member.objects.active().privileged().select_related('user').prefetch_related(
+            Prefetch('user__groups', queryset=Group.objects.order_by('name')),
+            Prefetch('user__user_permissions', queryset=Permission.objects.order_by('name')),
+            Prefetch('coordinated_areas', queryset=ActivityArea.objects.order_by('name')),
+            Prefetch('coordinated_depots', queryset=Depot.objects.order_by('name')),
+        )
 
 
 @permission_required('juntagrico.view_member')

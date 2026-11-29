@@ -441,13 +441,14 @@ class MailerTests(JuntagricoTestCaseWithShares):
         create('grouped').user.groups.set(groups)  # several groups and permissions, but only one email
         AreaCoordinator.objects.create(area=self.area, member=create('area'))
         DepotCoordinator.objects.create(depot=self.depot, member=create('depot'))
+        # groups without permissions count too, like for PermittedOnlyPasswordValidator
+        create('emptygroup').user.groups.add(Group.objects.create(name='without permissions'))
         # must not receive the email
         create('normal')
-        create('emptygroup').user.groups.add(Group.objects.create(name='without permissions'))
         former = create('former', is_staff=True)
         Member.objects.filter(pk=former.pk).update(deactivation_date='2017-03-27')
 
-        expected = ['area', 'depot', 'grouped', 'permitted', 'staff', 'superuser']
+        expected = ['area', 'depot', 'emptygroup', 'grouped', 'permitted', 'staff', 'superuser']
         self.assertListEqual(
             sorted(Member.objects.active().privileged().exclude(pk=self.admin.pk).values_list('first_name', flat=True)),
             expected
@@ -468,7 +469,7 @@ class MailerTests(JuntagricoTestCaseWithShares):
         self.assertIn('normal x <normal@example.org>', recipients)
         self.assertIn('area x <area@example.org>', recipients)
 
-    def testAllPrivilegedSuperuserOnly(self):
+    def testAllPrivilegedPermission(self):
         def choices():
             response = self.assertGet(reverse('email-write'))
             return [key for key, _ in response.context['form'].fields['to_list'].choices]
@@ -479,7 +480,11 @@ class MailerTests(JuntagricoTestCaseWithShares):
         self.assertEqual(len(mail.outbox), 0)
         User.objects.filter(pk=self.member.user.pk).update(is_staff=True)
         self.assertNotIn('all_privileged', choices())
+        # who may see the rights of the users, may email them
+        self.member.user.user_permissions.add(Permission.objects.get(codename='view_user', content_type__app_label='auth'))
+        self.assertIn('all_privileged', choices())
         User.objects.filter(pk=self.member.user.pk).update(is_superuser=True)
+        self.member.user.user_permissions.clear()
         self.assertIn('all_privileged', choices())
 
     def testMailTemplate(self):

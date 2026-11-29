@@ -68,8 +68,6 @@ These have the following effects:
 
 - staff status: Allows the user to login to the django admin page ("Datenverwaltung"), to see which version of juntagrico is installed and to contact any member via email.
 - superuser status: Grants the user all permissions, except the notification permissions, which need to be granted specifically.
-  Additionally, superusers can send emails to everyone with more rights than a normal member, i.e., staff, superusers,
-  area and depot coordinators and users with any permission (directly or through a group).
 
 Dependent permissions
 ---------------------
@@ -315,6 +313,18 @@ Person sees the subscription filter entry in the administration menu without the
 Search Hints:
     * German: filtern
 
+auth.view_user
+^^^^^^^^^^^^^^
+Person sees the list of all active accounts with more rights than a normal member, i.e., staff, superusers,
+area and depot coordinators and users with any permission or group (also groups without permissions), with their rights.
+From the list, the person can email some of them.
+
+Requires:
+    * juntagrico.view_member, juntagrico.change_member or juntagrico.can_filter_members to see the member entry
+
+Search Hints:
+    * German: Verwaltungsrechte, Benutzer
+
 
 Email Permissions
 -----------------
@@ -368,6 +378,17 @@ Requires:
 
 Search Hints:
     * German: Emails versenden
+
+auth.view_user (email)
+^^^^^^^^^^^^^^^^^^^^^^
+Person sees the option in the email form to send mass emails to all active accounts with more rights than a normal
+member (see the list above).
+
+Requires:
+    * juntagrico.can_send_mails
+
+Search Hints:
+    * German: Emails versenden, Verwaltungsrechte
 
 juntagrico.can_use_general_email
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -194,7 +194,7 @@ class RecipientsForm(BaseRecipientsForm):
                 'all_shares',
                 _('Alle mit {share}').format(share=Config.vocabulary('share'))
             ))
-        if self.sender.user.is_superuser:
+        if self.sender.user.has_perm('auth.view_user'):
             choices.append(('all_privileged', _('Alle mit Verwaltungsrechten')))
         return choices
 

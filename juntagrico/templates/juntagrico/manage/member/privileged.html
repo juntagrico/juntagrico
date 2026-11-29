@@ -1,0 +1,84 @@
+{% extends "./show.html" %}
+{% load i18n %}
+
+{% block page_title %}
+    {{ block.super }}
+    <p>
+        {% blocktrans trimmed %}
+            Alle, die mehr Rechte haben als ein normales Mitglied. Sie erhalten die E-Mail an
+            "Alle mit Verwaltungsrechten". Wähle Zeilen aus, um nur einem Teil davon zu schreiben.
+        {% endblocktrans %}
+    </p>
+{% endblock %}
+
+{% block list_head %}
+    <th class="filter">
+        {% trans "Kontakt" %}
+    </th>
+    <th class="filter">
+        {% trans "Superuser" %}
+    </th>
+    <th class="filter">
+        {% trans "Staff" %}
+    </th>
+    <th class="filter">
+        {% trans "Koordinierte Tätigkeitsbereiche" %}
+    </th>
+    <th class="filter">
+        {% blocktrans with v_depot_pl=vocabulary.depot_pl %}Koordinierte {{ v_depot_pl }}{% endblocktrans %}
+    </th>
+    <th class="filter">
+        {% trans "Gruppen" %}
+    </th>
+    <th class="filter">
+        {% trans "Berechtigungen" %}
+    </th>
+{% endblock %}
+
+{% block list_foot %}
+    <th>
+        {% trans "Kontakt" %}
+    </th>
+    <th>
+        {% trans "Superuser" %}
+    </th>
+    <th>
+        {% trans "Staff" %}
+    </th>
+    <th>
+        {% trans "Koordinierte Tätigkeitsbereiche" %}
+    </th>
+    <th>
+        {% blocktrans with v_depot_pl=vocabulary.depot_pl %}Koordinierte {{ v_depot_pl }}{% endblocktrans %}
+    </th>
+    <th>
+        {% trans "Gruppen" %}
+    </th>
+    <th>
+        {% trans "Berechtigungen" %}
+    </th>
+{% endblock %}
+
+{% block list_entry %}
+    <td>
+        {% include './snippets/display_linked.html' %}
+    </td>
+    <td>
+        {{ member.user.is_superuser|yesno:_("ja,nein") }}
+    </td>
+    <td>
+        {{ member.user.is_staff|yesno:_("ja,nein") }}
+    </td>
+    <td>
+        {% for area in member.coordinated_areas.all %}{{ area.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "-" %}{% endfor %}
+    </td>
+    <td>
+        {% for depot in member.coordinated_depots.all %}{{ depot.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "-" %}{% endfor %}
+    </td>
+    <td>
+        {% for group in member.user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% trans "-" %}{% endfor %}
+    </td>
+    <td>
+        {% for permission in member.user.user_permissions.all %}{{ permission.codename }} ({{ permission.name }}){% if not forloop.last %}, {% endif %}{% empty %}{% trans "-" %}{% endfor %}
+    </td>
+{% endblock %}

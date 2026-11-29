@@ -194,7 +194,7 @@ class MemberQuerySet(SubscriptionMembershipQuerySetMixin, QuerySet):
     def privileged(self):
         """
         Accounts that can do more than a normal member: staff, superusers, coordinators of areas or depots
-        and users with any permission (groups without permissions don't count).
+        and users with any permission or group (also groups without permissions, e.g. for other services).
         """
         from juntagrico.entity.depot import DepotCoordinator
         from juntagrico.entity.jobs import AreaCoordinator
@@ -202,7 +202,7 @@ class MemberQuerySet(SubscriptionMembershipQuerySetMixin, QuerySet):
         return self.filter(
             Q(user__in=User.objects.filter(
                 Q(is_staff=True) | Q(is_superuser=True)
-                | Q(user_permissions__isnull=False) | Q(groups__permissions__isnull=False)
+                | Q(user_permissions__isnull=False) | Q(groups__isnull=False)
             ))
             | Q(pk__in=AreaCoordinator.objects.values('member'))
             | Q(pk__in=DepotCoordinator.objects.values('member'))

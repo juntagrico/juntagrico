@@ -1,9 +1,12 @@
 import datetime
 
+from django.contrib.auth.models import Group, Permission, User
 from django.urls import reverse
 
 from . import JuntagricoTestCase
-from ..entity.member import SubscriptionMembership
+from ..entity.depot import DepotCoordinator
+from ..entity.jobs import AreaCoordinator
+from ..entity.member import Member, SubscriptionMembership
 from ..view_decorators import using_change_date
 
 
@@ -74,6 +77,64 @@ class ManageListTests(JuntagricoTestCase):
         ])
         # member2 has no access
         self.assertGet(reverse('manage-member-archive'), member=self.member2, code=403)
+
+    def testMemberPrivileged(self):
+        url = reverse('manage-member-privileged')
+        staff = self.create_member('privileged_staff@juntagrico.invalid')
+        User.objects.filter(pk=staff.user.pk).update(is_staff=True)
+        permitted = self.create_member('privileged_permitted@juntagrico.invalid')
+        permitted.user.user_permissions.add(Permission.objects.get(codename='can_send_mails'))
+        group = Group.objects.create(name='Privileged test group')
+        group.permissions.add(Permission.objects.get(codename='can_view_lists'))
+        grouped = self.create_member('privileged_grouped@juntagrico.invalid')
+        grouped.user.groups.add(group)
+        area_coordinator = self.create_member('privileged_area@juntagrico.invalid')
+        AreaCoordinator.objects.create(area=self.area, member=area_coordinator)
+        depot_coordinator = self.create_member('privileged_depot@juntagrico.invalid')
+        DepotCoordinator.objects.create(depot=self.depot, member=depot_coordinator)
+        empty_grouped = self.create_member('privileged_empty_group@juntagrico.invalid')
+        empty_grouped.user.groups.add(Group.objects.create(name='Group without permissions'))
+        normal = self.create_member('normal@juntagrico.invalid')
+
+        response = self.assertGet(url, member=self.admin)
+        # the same accounts as the recipients of the email to "all_privileged"
+        objects = list(response.context['object_list'])
+        self.assertCountEqual(objects, Member.objects.active().privileged())
+        for member in (self.admin, staff, permitted, grouped, empty_grouped, area_coordinator, depot_coordinator):
+            self.assertIn(member, objects)
+        self.assertNotIn(normal, objects)
+        self.assertNotIn(self.inactive_member, objects)
+        # rights are shown
+        self.assertContains(response, 'Privileged test group')
+        self.assertContains(response, self.area.name)
+        self.assertContains(response, self.depot.name)
+        self.assertContains(response, 'Group without permissions')
+        # permissions given directly, with codename and name
+        permission = Permission.objects.get(codename='can_send_mails')
+        self.assertContains(response, f'can_send_mails ({permission.name})')
+        # empty cells show "-" like the other lists: staff has no areas, depots, groups or permissions
+        rows = ' '.join(response.content.decode().split()).split('<tr>')
+        row = next(row for row in rows if 'privileged_staff@juntagrico.invalid' in row)
+        self.assertEqual(row.count('<td> - </td>'), 4)
+        # each account only once, also with several rights
+        grouped.user.groups.add(Group.objects.create(name='Second group'))
+        response = self.assertGet(url, member=self.admin)
+        self.assertEqual(list(response.context['object_list']).count(grouped), 1)
+        # several entries separated by comma
+        self.assertContains(response, 'Privileged test group, Second group')
+        # auth.view_user only, like the email option
+        self.assertGet(url, code=403)  # default member has all member permissions, but not auth.view_user
+        self.assertGet(url, member=self.member2, code=403)
+        self.member2.user.user_permissions.add(
+            Permission.objects.get(codename='view_user', content_type__app_label='auth'))
+        self.assertGet(url, member=self.member2)
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+    def testMemberPrivilegedMenu(self):
+        url = reverse('manage-member-privileged')
+        self.assertContains(self.assertGet(reverse('manage-member-active'), member=self.admin), url)
+        self.assertNotContains(self.assertGet(reverse('manage-member-active')), url)
 
     def testAccountWithoutMembership(self):
         self.create_membership(self.member)  # should not appear
