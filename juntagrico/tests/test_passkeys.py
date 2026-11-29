@@ -18,6 +18,7 @@ from django.utils.http import urlsafe_base64_encode
 from django_otp_webauthn.models import WebAuthnCredential
 
 from juntagrico.entity.member import Member
+from juntagrico.passkeys.backends import PasskeyBackend
 from juntagrico.passkeys.helpers import PasskeyHelper
 
 from . import JuntagricoTestCase
@@ -129,6 +130,24 @@ class PasskeyLoginTests(PasskeyTestCase):
         self.assertIsNone(self.logged_in_user_id())
         # like the login with password: the confirmation is sent again
         self.assertEqual(len(mail.outbox), 1)
+
+
+class PasskeyBackendTests(PasskeyTestCase):
+    """The login view rejects these accounts before, the backend also does for any other use of authenticate"""
+
+    def test_active_member(self):
+        self.assertTrue(PasskeyBackend().user_can_authenticate(self.member.user))
+
+    def test_inactive_member(self):
+        self.assertFalse(PasskeyBackend().user_can_authenticate(self.inactive_member.user))
+
+    def test_inactive_user(self):
+        self.member.user.is_active = False
+        self.assertFalse(PasskeyBackend().user_can_authenticate(self.member.user))
+
+    def test_user_without_member(self):
+        user = User.objects.create_user('without_member')
+        self.assertFalse(PasskeyBackend().user_can_authenticate(user))
 
 
 class PasswordReplacedTests(PasskeyTestCase):
