@@ -1,0 +1,21 @@
+{% load i18n %}
+{% load otp_webauthn %}
+{% comment %}
+    Button to add a passkey. The page reloads after a successful registration to show the new passkey.
+{% endcomment %}
+<span id="passkey-registration-placeholder"></span>
+<template id="passkey-registration-available-template">
+    <button type="button" id="passkey-register-button" class="btn btn-primary">
+        <i class="bi bi-key mr-1"></i>{% trans "Passkey hinzufügen" %}
+    </button>
+    <div id="passkey-register-status-message" class="mt-2 text-danger" role="alert"></div>
+</template>
+<template id="passkey-registration-unavailable-template">
+    <div class="alert alert-info">{% trans "Dein Browser unterstützt keine Passkeys." %}</div>
+</template>
+{% render_otp_webauthn_register_scripts %}
+<script type="text/javascript">
+    document.addEventListener('otp_webauthn.register_complete', function () {
+        window.location.reload()
+    })
+</script>

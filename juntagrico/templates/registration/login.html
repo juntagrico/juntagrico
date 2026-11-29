@@ -1,7 +1,9 @@
 {% extends "no_menu_base.html" %}
 {% load i18n %}
 {% load juntagrico.config %}
+{% load juntagrico.passkeys %}
 {% block allcontent %}
+    {% passkeys_enabled as b_passkeys_enabled %}
     {% config "enable_registration" as enable_registration %}
     <div class="offset-md-2 col-md-8">
         <form action="" method="post">
@@ -11,7 +13,7 @@
                     {% trans "Email" %} {% config "demouser" %}
                 </label>
                 <div class="controls col-md-6">
-                    <input type="text" class="form-control" name="username" id="username" placeholder="{% trans "Email-Adresse" %}"/>
+                    <input type="text" class="form-control" name="username" id="username" placeholder="{% trans "Email-Adresse" %}" autocomplete="username"/>
                 </div>
             </div>
             <div class="form-group row">
@@ -43,6 +45,9 @@
                     </button>
                 </div>
             </div>
+            {% if b_passkeys_enabled %}
+                {% include "juntagrico/passkeys/login.html" %}
+            {% endif %}
             <div class="form-group row">
                 <div class="offset-md-3 col-md-6">
                     <a href="{% url 'password_reset' %}">

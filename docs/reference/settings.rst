@@ -1107,6 +1107,27 @@ UNLOCK_MAILTEMPLATES
 
     False
 
+.. _reference-settings-passkeys:
+
+PASSKEYS
+^^^^^^^^
+  Passkey configuration, only used if passkeys are enabled (see :ref:`Passkeys <intro-security-passkeys>`).
+
+  The setting takes a dictionary of key-value pairs:
+
+    - ``'replace_password'``: If true, accounts with a passkey can not log in with their password.
+      Set it to False e.g. on a staging instance to test and debug with passwords. (Bool)
+    - ``'invitation'``: Show an invitation to add a passkey on the start page to members without a passkey. (Bool)
+
+  default value
+
+  .. code-block:: python
+
+    {
+        'replace_password': True,
+        'invitation': True,
+    }
+
 .. _reference-settings-always-allowed-urlnames:
 
 ALWAYS_ALLOWED_URLNAMES

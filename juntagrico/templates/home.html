@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load juntagrico.widgets %}
+{% load juntagrico.passkeys %}
 {% load i18n %}
 {% load static %}
 
@@ -19,6 +20,10 @@
             {% include "messages/unpaid_shares.html" with amount=member.share_set.unpaid.count %}
         {% endif %}
         {% invitation_banner member %}
+        {% show_passkey_invitation as b_show_passkey_invitation %}
+        {% if b_show_passkey_invitation %}
+            {% include "messages/passkey_invitation.html" %}
+        {% endif %}
     {% endwith %}
 {% endblock %}
 

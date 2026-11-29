@@ -1,6 +1,7 @@
 
 from django.contrib.auth.backends import ModelBackend
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, _unicode_ci_compare
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm, _unicode_ci_compare
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -9,6 +10,7 @@ from django.core.exceptions import ValidationError, PermissionDenied
 from django.utils.text import format_lazy
 from django.utils.translation import gettext as _, gettext_lazy
 
+from juntagrico import passkeys
 from juntagrico.config import Config
 from juntagrico.mailer import membernotification
 from juntagrico.models import Member
@@ -40,6 +42,21 @@ class AuthenticateWithEmail(ModelBackend):
             raise PermissionDenied from exp
 
 
+PASSKEY_REQUIRED = gettext_lazy(
+    'Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. '
+    'Hast du keinen Zugriff mehr darauf, fordere ein neues Passwort an: dabei werden deine Passkeys gelöscht.'
+)
+
+
+def check_password_login_allowed(user):
+    """
+    A passkey replaces the password: no login with the password while the account has a passkey.
+    Called after the password was checked, therefore the message does not reveal whether an account has a passkey.
+    """
+    if passkeys.replaces_password() and passkeys.has_passkey(user):
+        raise ValidationError(PASSKEY_REQUIRED, code='passkey_required')
+
+
 class JuntagricoAuthenticationForm(AuthenticationForm):
     error_messages = {
         'invalid_login': gettext_lazy('Sorry, das ist kein gültiges Login'),
@@ -69,6 +86,14 @@ class JuntagricoAuthenticationForm(AuthenticationForm):
                 code='mail_unconfirmed',
             )
 
+        check_password_login_allowed(user)
+
+
+class JuntagricoAdminAuthenticationForm(AdminAuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        check_password_login_allowed(user)
+
 
 class JuntagricoLoginView(LoginView):
     form_class = JuntagricoAuthenticationForm
@@ -96,6 +121,19 @@ class JuntagricoPasswordResetForm(PasswordResetForm):
             for member in active_members
             if member.user.has_usable_password() and _unicode_ci_compare(email, member.email)
         )
+
+
+class JuntagricoSetPasswordForm(SetPasswordForm):
+    """
+    Reset of the password with the link sent by email: also the way back if the passkeys are lost.
+    The passkeys are deleted, the account logs in with the new password and can add new passkeys.
+    """
+
+    def save(self, commit=True):
+        user = super().save(commit)
+        if commit:
+            passkeys.delete_passkeys(user)
+        return user
 
 
 class MultiplePermissionsRequiredMixin(PermissionRequiredMixin):

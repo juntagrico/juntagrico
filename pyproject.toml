@@ -45,6 +45,11 @@ classifiers = [
 ]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+passkeys = [
+    "django-otp-webauthn~=0.10.3",
+]
+
 [project.urls]
 Homepage = "https://www.juntagrico.org"
 Issues = "https://github.com/juntagrico/juntagrico/issues"
@@ -90,3 +95,5 @@ docs = [
 
 [tool.deptry.per_rule_ignores]
 DEP002 = ["crispy-bootstrap4", "svglib"]
+# software authenticator in the passkey tests, both come with django-otp-webauthn (webauthn)
+DEP003 = ["cbor2", "cryptography"]

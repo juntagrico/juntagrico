@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}
+    <h3>
+        {% trans "Passkeys" %}
+    </h3>
+{% endblock %}
+{% block content %}
+    <div class="row mb-4">
+        <div class="col-md-9">
+            <p>
+                {% blocktrans trimmed %}
+                    Mit einem Passkey meldest du dich ohne Passwort an, z.B. mit Fingerabdruck, Gesichtserkennung
+                    oder der PIN deines Geräts. Er ist so sicher wie eine Zwei-Faktor-Anmeldung und kann nicht
+                    erraten oder auf einer gefälschten Seite abgefangen werden.
+                {% endblocktrans %}
+            </p>
+            {% if replaces_password %}
+                <p>
+                    {% blocktrans trimmed %}
+                        Sobald du einen Passkey eingerichtet hast, kannst du dich nicht mehr mit deinem Passwort
+                        anmelden. Richte am besten auf jedem Gerät, mit dem du dich anmeldest, einen Passkey ein.
+                        Hast du keinen Zugriff mehr auf deine Passkeys, fordere auf der Anmeldeseite ein neues
+                        Passwort an: dabei werden alle Passkeys gelöscht.
+                    {% endblocktrans %}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    {% if passkeys %}
+        <div class="row mb-4">
+            <div class="col-md-9">
+                <table class="table passkeys">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Name" %}</th>
+                            <th>{% trans "Hinzugefügt" %}</th>
+                            <th>{% trans "Zuletzt verwendet" %}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for passkey in passkeys %}
+                            <tr>
+                                <td>{{ passkey.name|default:"-" }}</td>
+                                <td>{{ passkey.created_at|date:"SHORT_DATE_FORMAT"|default:"-" }}</td>
+                                <td>{{ passkey.last_used_at|date:"SHORT_DATETIME_FORMAT"|default:"-" }}</td>
+                                <td class="text-right">
+                                    {% if not impersonating %}
+                                        <form method="post" action="{% url 'passkey-delete' passkey.pk %}"
+                                              onsubmit="return confirm('{% trans "Diesen Passkey löschen?" %}')">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                {% trans "Löschen" %}
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+    <div class="row mb-4">
+        <div class="col-md-9">
+            {% if impersonating %}
+                <div class="alert alert-info">
+                    {% trans "Passkeys können nicht im Namen von jemand anderem verwaltet werden." %}
+                </div>
+            {% else %}
+                {% include "juntagrico/passkeys/register.html" %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

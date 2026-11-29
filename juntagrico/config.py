@@ -169,6 +169,13 @@ class Config:
             'skip_if_optional': False,
         }
     )
+    passkeys = _get_setting_with_key(
+        'PASSKEYS',
+        {
+            'replace_password': True,
+            'invitation': True,
+        }
+    )
     shares = _get_setting_with_key(
         'SHARES',
         {

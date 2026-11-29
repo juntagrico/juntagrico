@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.models import User
 
+from juntagrico import passkeys
 from juntagrico.admins import BaseAdmin
 from juntagrico.admins.area_admin import AreaAdmin
 from juntagrico.admins.assignment_admin import AssignmentAdmin
@@ -74,3 +75,10 @@ if Config.membership('enable'):
 # override auth user admin
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
+
+# passkeys: administrators can delete them, e.g. if a member lost them
+if passkeys.enabled():
+    from django_otp_webauthn.admin import WebAuthnCredentialAdmin
+    from django_otp_webauthn.utils import get_credential_model
+
+    admin.site.register(get_credential_model(), WebAuthnCredentialAdmin)
