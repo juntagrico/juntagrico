@@ -66,43 +66,128 @@ Staff status and superuser status
 In addition to the permissions a user can be granted staff status ("Mitarbeiter-Status") and superuser status ("Administrator-Status").
 These have the following effects:
 
-- staff status: Allows the user to login to the django admin page ("Datenverwaltung"), to see which version of juntagrico is installed and to contact any member via email.
+- staff status: Grants access to the django admin page ("Datenverwaltung"), the configuration page and the version page.
 - superuser status: Grants the user all permissions, except the notification permissions, which need to be granted specifically.
+
+.. hint::
+    Make sure to restrict who can impersonate other users. By default all staff members can impersonate, which may allow them to escalate their permissions. See :ref:`Impersonation <intro-deployment-optional-impersonation>`.
+
 
 Dependent permissions
 ---------------------
-In order to be able to edit some types of entities not only the ``change`` permission of this entity type has to be granted to a member but also
-some dependent permissions.
+In order to be able to edit certain entities not only the ``change`` permission of this entity type has to be granted to a member but also
+some dependent permissions. The optional related permissions are not strictly required, but in most cases they should also be given to allow
+proper management of the entity.
 
 Subscription
 ^^^^^^^^^^^^
-Also requires change permissions for subscription parts and subscription membership.
-And view permission for members.
+Optional related permissions:
 
-Jobs
-^^^^
-Also requires change permission for assignments and job extras.
-And view permission for job types and members.
+- Depots
+- Subscription membership
+- Subscription parts
+
+Recurring Jobs
+^^^^^^^^^^^^^^
+Requires view permission for job types.
+
+Optional related permissions:
+
+- Assignments
+- Contacts
+- ``juntagrico.can_edit_past_jobs`` is required to edit jobs that are in the past.
+
+One-time Jobs
+^^^^^^^^^^^^^
+Requires view permission for activity areas.
+
+Optional related permissions:
+
+- Locations
+- Assignments
+- Contacts
+- Job extras
 
 Job Types
 ^^^^^^^^^
-Also require at least view permission for locations.
+Requires view permission for activity areas.
 
-Depot
-^^^^^
-Also require at least view permission for locations.
+Optional related permissions:
+
+- Locations
+- Contacts
+- Job extras
+
 
 Deliveries
 ^^^^^^^^^^
-Also requires change permission for deliver item.
+
+Optional related permissions:
+
+- Subscription bundles
+- Delivery items
+
+Depot
+^^^^^
+
+Optional related permissions:
+
+- Locations
+- Depot subscription type conditions
+- Contacts
+- Depot coordinators
+
+Subscription Types
+^^^^^^^^^^^^^^^^^^
+
+Optional related permissions:
+
+- Subscription bundles
+- Depot subscription type conditions
+
+Subscription Bundles
+^^^^^^^^^^^^^^^^^^^^
+
+Optional related permissions:
+
+- Subscription categories
+- Subscription types
+- Product sizes
+
+Subscription Products
+^^^^^^^^^^^^^^^^^^^^^
+
+Optional related permissions:
+
+- Product sizes
+
+Billing Periods
+^^^^^^^^^^^^^^^
+Optional related permissions:
+
+- Subscription types
+
+Members
+^^^^^^^
+Optional related permissions:
+
+- Subscription memberships
 
 Shares
 ^^^^^^
-Also require at least view permission for members.
+Optional related permissions:
 
+- Members
 
-Area and Depot Admins
----------------------
+Activity Areas
+^^^^^^^^^^^^^^
+Optional related permissions:
+
+- Area coordinators
+- Contacts
+
+Area and Depot Coordinators
+---------------------------
 Depot Coordinators
 ^^^^^^^^^^^^^^^^^^
 
@@ -296,11 +381,15 @@ Email Permissions
 -----------------
 These permissions are related to sending emails.
 
+juntagrico.can_load_templates
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Person can display and load email templates in the email form.
+
 juntagrico.can_send_mails
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 Person can in general send emails to anyone.
 
-If you want to give limited access to send emails, use the area admin or depot admin features.
+If you want to give limited access to send emails, use the area or depot coordinator features.
 
 Search Hints:
     * German: Emails versenden

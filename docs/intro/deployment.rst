@@ -157,6 +157,9 @@ that resolve to a known route in the application are followed; external or
 invalid URLs are safely ignored, and the user is redirected to the home page
 instead.
 
+
+.. _intro-deployment-optional-impersonation:
+
 Optional Impersonation
 ^^^^^^^^^^^^^^^^^^^^^^
 
