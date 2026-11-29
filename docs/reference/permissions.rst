@@ -75,13 +75,13 @@ These have the following effects:
 
 Dependent permissions
 ---------------------
-In order to be able to edit certain entities not only the ``change`` permission of this entity type has to be granted to a member but also
-some dependent permissions. The optional related permissions are not strictly required, but in most cases they should also be given to allow
-proper management of the entity.
+Some entities have related objects that can only be seen or modified, if the respective permissions for the
+related entity is also granted. Those related entities are listed below.
+
+E.g. The location of a job type can only be changed, if at least view permissions for locations are also granted.
 
 Subscription
 ^^^^^^^^^^^^
-Optional related permissions:
 
 - Depots
 - Subscription membership
@@ -89,48 +89,38 @@ Optional related permissions:
 
 Recurring Jobs
 ^^^^^^^^^^^^^^
-Requires view permission for job types.
 
-Optional related permissions:
-
+- Job Types
 - Assignments
 - Contacts
 - ``juntagrico.can_edit_past_jobs`` is required to edit jobs that are in the past.
 
 One-time Jobs
 ^^^^^^^^^^^^^
-Requires view permission for activity areas.
 
-Optional related permissions:
-
+- Activity areas
 - Locations
 - Assignments
 - Contacts
 - Job extras
+- ``juntagrico.can_edit_past_jobs`` is required to edit jobs that are in the past.
 
 Job Types
 ^^^^^^^^^
-Requires view permission for activity areas.
 
-Optional related permissions:
-
+- Activity areas
 - Locations
 - Contacts
 - Job extras
 
-
 Deliveries
 ^^^^^^^^^^
-
-Optional related permissions:
 
 - Subscription bundles
 - Delivery items
 
 Depot
 ^^^^^
-
-Optional related permissions:
 
 - Locations
 - Depot subscription type conditions
@@ -140,15 +130,11 @@ Optional related permissions:
 Subscription Types
 ^^^^^^^^^^^^^^^^^^
 
-Optional related permissions:
-
 - Subscription bundles
 - Depot subscription type conditions
 
 Subscription Bundles
 ^^^^^^^^^^^^^^^^^^^^
-
-Optional related permissions:
 
 - Subscription categories
 - Subscription types
@@ -157,34 +143,29 @@ Optional related permissions:
 Subscription Products
 ^^^^^^^^^^^^^^^^^^^^^
 
-Optional related permissions:
-
 - Product sizes
 
 Billing Periods
 ^^^^^^^^^^^^^^^
-Optional related permissions:
 
 - Subscription types
 
 Members
 ^^^^^^^
-Optional related permissions:
 
 - Subscription memberships
 
 Shares
 ^^^^^^
-Optional related permissions:
 
 - Members
 
 Activity Areas
 ^^^^^^^^^^^^^^
-Optional related permissions:
 
 - Area coordinators
 - Contacts
+
 
 Area and Depot Coordinators
 ---------------------------
