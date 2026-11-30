@@ -1,5 +1,6 @@
 {% extends "./show.html" %}
 {% load i18n %}
+{% load juntagrico.config %}
 
 {% block page_title %}
     {{ block.super }}
@@ -22,10 +23,10 @@
         {% trans "Staff" %}
     </th>
     <th class="filter">
-        {% trans "Koordinierte Tätigkeitsbereiche" %}
+        {% trans "Tätigkeitsbereich" %}
     </th>
     <th class="filter">
-        {% blocktrans with v_depot_pl=vocabulary.depot_pl %}Koordinierte {{ v_depot_pl }}{% endblocktrans %}
+        {% vocabulary "depot" %}
     </th>
     <th class="filter">
         {% trans "Gruppen" %}
@@ -46,10 +47,10 @@
         {% trans "Staff" %}
     </th>
     <th>
-        {% trans "Koordinierte Tätigkeitsbereiche" %}
+        {% trans "Tätigkeitsbereich" %}
     </th>
     <th>
-        {% blocktrans with v_depot_pl=vocabulary.depot_pl %}Koordinierte {{ v_depot_pl }}{% endblocktrans %}
+        {% vocabulary "depot" %}
     </th>
     <th>
         {% trans "Gruppen" %}
