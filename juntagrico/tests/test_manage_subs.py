@@ -1,3 +1,4 @@
+from django.contrib.messages import get_messages
 from django.core import mail
 from django.test import override_settings, tag
 from django.urls import reverse
@@ -61,6 +62,50 @@ class ManageSubPendingListTests(JuntagricoTestCase):
         self.assertFalse(deactivate_part.active)
         self.assertTrue(activate_part.active)
         self.assertEqual(len(mail.outbox), 1)  # 1 combined notification email
+
+
+class ManageSubValidationErrorTests(JuntagricoTestCase):
+    """Changes that are not possible are shown as error message instead of a server error"""
+
+    def setUp(self):
+        super().setUp()
+        # member3 is still in the active self.sub: sub2 can not be activated
+        self.member3.join_subscription(self.sub2)
+        self.blocked_part = self.sub2.parts.first()
+
+    def assertErrorShown(self, response):
+        errors = [str(message) for message in get_messages(response.wsgi_request)]
+        self.assertTrue(any('nur 1 Abo gleichzeitig' in error for error in errors), errors)
+        return errors
+
+    def testApplyShowsErrorAndAppliesOthers(self):
+        canceled_part = self.canceled_sub.parts.first()
+        response = self.assertPost(reverse('parts-apply'), {'parts[]': [self.blocked_part.id, canceled_part.id]}, code=302)
+        errors = self.assertErrorShown(response)
+        self.assertTrue(errors[0].startswith(f'Abo {self.sub2.id}: '), errors)
+        self.blocked_part.refresh_from_db()
+        self.sub2.refresh_from_db()
+        self.assertIsNone(self.blocked_part.activation_date)
+        self.assertIsNone(self.sub2.activation_date)
+        # the change of the other subscription is applied and notified
+        canceled_part.refresh_from_db()
+        self.assertFalse(canceled_part.active)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def testActivatePartShowsError(self):
+        # the part can not be activated before its subscription
+        response = self.assertGet(reverse('part-activate', args=[self.blocked_part.id]), code=302)
+        self.assertTrue(list(get_messages(response.wsgi_request)))
+        self.blocked_part.refresh_from_db()
+        self.assertIsNone(self.blocked_part.activation_date)
+
+    def testActivateTrialShowsErrorAndRollsBack(self):
+        response = self.assertGet(reverse('manage-trial-activate', args=[self.blocked_part.id]), code=302)
+        self.assertErrorShown(response)
+        self.blocked_part.refresh_from_db()
+        self.sub2.refresh_from_db()
+        self.assertIsNone(self.blocked_part.activation_date)
+        self.assertIsNone(self.sub2.activation_date)
 
 
 class ManageSubPendingListChangeDateTests(ManageSubPendingListTests):

@@ -1,7 +1,8 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.admin.options import BaseModelAdmin, InlineModelAdmin
+from django.core.exceptions import ValidationError
 from django.db.models import TextField
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from djrichtextfield.widgets import RichTextWidget
 from import_export.admin import ExportMixin
 
@@ -17,6 +18,27 @@ class BaseAdmin(admin.ModelAdmin):
         self.inlines = self.inlines or []
         self.inlines.extend(addons.config.get_model_inlines(model))
         super().__init__(model, admin_site)
+
+    def changeform_view(self, request, *args, **kwargs):
+        """
+        Some checks only run while saving (e.g. in pre_save signals) and raise a ValidationError after the form was valid.
+        The admin rolls back the changes: show the error as message instead of a server error.
+        """
+        try:
+            return super().changeform_view(request, *args, **kwargs)
+        except ValidationError as error:
+            return self.validation_error_response(request, error)
+
+    def delete_view(self, request, *args, **kwargs):
+        try:
+            return super().delete_view(request, *args, **kwargs)
+        except ValidationError as error:
+            return self.validation_error_response(request, error)
+
+    def validation_error_response(self, request, error):
+        for message in error.messages:
+            self.message_user(request, message, messages.ERROR)
+        return HttpResponseRedirect(request.get_full_path())
 
     def _response_post_save(self, request, obj):
         # redirect to previous page if defined
