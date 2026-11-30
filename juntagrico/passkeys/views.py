@@ -84,6 +84,7 @@ def passkey_list(request):
     return render(request, 'juntagrico/my/passkeys.html', {
         'passkeys': passkeys.credentials(request.user).order_by('created_at'),
         'replaces_password': passkeys.replaces_password(),
+        'contact': Config.contacts('for_members'),
         'impersonating': is_impersonating(request),
     })
 

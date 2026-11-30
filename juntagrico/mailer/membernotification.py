@@ -97,6 +97,16 @@ def email_confirmation(member):
     ).send()
 
 
+def password_reset_passkey(member):
+    EmailBuilder(
+        member,
+        _('Neues Passwort angefordert'),
+        'juntagrico/mails/member/password_reset_passkey.txt',
+        {'contact': Config.contacts('for_members')},
+        'technical',
+    ).send()
+
+
 def membership_activated(membership):
     if Config.notifications('membership_activated'):
         EmailBuilder(

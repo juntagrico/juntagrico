@@ -17,6 +17,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django_otp_webauthn.models import WebAuthnCredential
 
+from juntagrico.config import Config
 from juntagrico.entity.member import Member
 from juntagrico.passkeys.backends import PasskeyBackend
 from juntagrico.passkeys.helpers import PasskeyHelper
@@ -184,25 +185,75 @@ class PasswordReplacedTests(PasskeyTestCase):
         self.password_login(self.member)
         self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
 
-    def test_reset_deletes_passkeys(self):
-        self.create_passkey(self.member)
-        self.create_passkey(self.member2)
-        self.client.logout()
-        url = reverse('password_reset_confirm', args=[
-            urlsafe_base64_encode(force_bytes(self.member.user.pk)), default_token_generator.make_token(self.member.user)
+    def reset_link(self, member):
+        return reverse('password_reset_confirm', args=[
+            urlsafe_base64_encode(force_bytes(member.user.pk)), default_token_generator.make_token(member.user)
         ])
+
+    def request_reset(self, member):
+        self.client.logout()
+        mail.outbox = []
+        return self.client.post(reverse('password_reset'), {'email': member.email}, follow=True)
+
+    def test_login_message_names_contact(self):
+        self.create_passkey(self.member)
+        response = self.password_login(self.member)
+        self.assertContains(response, Config.contacts('for_members'))
+
+    def test_reset_without_passkey(self):
+        self.create_passkey(self.member2)  # only the passkeys of the account count
+        self.request_reset(self.member)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+
+    def test_no_reset_with_passkey(self):
+        self.create_passkey(self.member)
+        with_passkey = self.request_reset(self.member)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.member.email])
+        self.assertNotIn('/accounts/reset/', mail.outbox[0].body)
+        self.assertIn('Passkey', mail.outbox[0].body)
+        self.assertIn(Config.contacts('for_members'), mail.outbox[0].body)
+        # the page does not reveal whether an account has a passkey
+        without_passkey = self.request_reset(self.member2)
+        self.assertEqual(with_passkey.redirect_chain, without_passkey.redirect_chain)
+        self.assertEqual(with_passkey.content, without_passkey.content)
+
+    def test_reset_link_refused_with_passkey(self):
+        # e.g. a link requested before the passkey was added
+        url = self.reset_link(self.member)
+        self.create_passkey(self.member)
+        self.client.logout()
         response = self.client.get(url, follow=True)  # redirects to the url with set-password
-        self.assertContains(response, 'Dabei werden deine Passkeys gelöscht')
+        self.assertContains(response, 'kann das Passwort nicht')
+        self.assertContains(response, Config.contacts('for_members'))
+        self.assertNotContains(response, 'new_password1')
         new_password = 'New-Passkey-Test-Password-2026'
         self.client.post(response.redirect_chain[-1][0], {'new_password1': new_password, 'new_password2': new_password})
-        self.assertFalse(WebAuthnCredential.objects.filter(user=self.member.user).exists())
-        # only the passkeys of this account
-        self.assertTrue(WebAuthnCredential.objects.filter(user=self.member2.user).exists())
-        self.client.post(reverse('login'), {'username': self.member.email, 'password': new_password})
-        self.assertEqual(self.logged_in_user_id(), str(self.member.user.pk))
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(PASSWORD))
+        self.assertFalse(self.member.user.check_password(new_password))
+
+    def test_reset_after_admin_deleted_passkeys(self):
+        # lost passkeys: the administration deletes them, then the reset works again
+        self.create_passkey(self.member)
+        WebAuthnCredential.objects.filter(user=self.member.user).delete()
+        self.request_reset(self.member)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+
+    @override_settings(PASSKEYS={'replace_password': False})
+    def test_reset_on_staging_keeps_passkeys(self):
+        passkey = self.create_passkey(self.member)
+        self.request_reset(self.member)
+        self.assertIn('/accounts/reset/', mail.outbox[0].body)
+        response = self.client.get(self.reset_link(self.member), follow=True)
+        new_password = 'New-Passkey-Test-Password-2026'
+        self.client.post(response.redirect_chain[-1][0], {'new_password1': new_password, 'new_password2': new_password})
+        self.member.user.refresh_from_db()
+        self.assertTrue(self.member.user.check_password(new_password))
+        self.assertTrue(WebAuthnCredential.objects.filter(pk=passkey.pk).exists())
 
     def test_password_change_keeps_passkeys(self):
-        # only the reset by email is the way back, changing the password while logged in with a passkey is not
         passkey = self.create_passkey(self.member)
         self.passkey_login(passkey)
         new_password = 'Changed-Passkey-Test-Password-2026'

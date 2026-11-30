@@ -231,9 +231,12 @@ Members add and delete their passkeys on the page "Passkeys" in their profile (`
 and the start page invites members without a passkey to add one.
 The login page offers the passkeys with a button and in the email field.
 
-As long as an account has a passkey, it can not log in with its password any more, also not in the django admin.
-If the passkeys are lost, the member requests a new password on the login page: setting the new password deletes all
-passkeys of the account. Administrators can also delete passkeys in the django admin ("WebAuthn credentials").
+As long as an account has a passkey, it can not log in with its password any more, also not in the django admin,
+and it can not reset its password: instead of the reset link, the member gets an email to contact the administration
+(contact ``for_members``). The page after requesting a new password looks the same for all addresses, so it does not
+reveal which accounts have a passkey.
+If the passkeys are lost, an administrator deletes them in the django admin ("WebAuthn credentials"), then the member
+can reset the password and log in with it again.
 Passkeys can not be added or deleted while impersonating, as the passkey of the impersonator would log in to the
 impersonated account.
 

@@ -44,8 +44,12 @@ class AuthenticateWithEmail(ModelBackend):
 
 PASSKEY_REQUIRED = gettext_lazy(
     'Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. '
-    'Hast du keinen Zugriff mehr darauf, fordere ein neues Passwort an: dabei werden deine Passkeys gelöscht.'
+    'Hast du keinen Zugriff mehr darauf, wende dich an {contact}.'
 )
+
+
+def passkey_required_message():
+    return format_lazy(PASSKEY_REQUIRED, contact=Config.contacts('for_members'))
 
 
 def check_password_login_allowed(user):
@@ -53,8 +57,8 @@ def check_password_login_allowed(user):
     A passkey replaces the password: no login with the password while the account has a passkey.
     Called after the password was checked, therefore the message does not reveal whether an account has a passkey.
     """
-    if passkeys.replaces_password() and passkeys.has_passkey(user):
-        raise ValidationError(PASSKEY_REQUIRED, code='passkey_required')
+    if passkeys.password_replaced(user):
+        raise ValidationError(passkey_required_message(), code='passkey_required')
 
 
 class JuntagricoAuthenticationForm(AuthenticationForm):
@@ -114,26 +118,36 @@ class JuntagricoLoginView(LoginView):
 
 
 class JuntagricoPasswordResetForm(PasswordResetForm):
-    def get_users(self, email):
+    """
+    Accounts with a passkey that replaces the password get no reset link, but an email to contact the administration.
+    The page after the request looks the same for all addresses: it does not reveal whether an account has a passkey.
+    """
+
+    def get_users(self, email, password_replaced=False):
         active_members = Member.objects.active().filter(email__iexact=email)
         return (
             member.user
             for member in active_members
             if member.user.has_usable_password() and _unicode_ci_compare(email, member.email)
+            and passkeys.password_replaced(member.user) == password_replaced
         )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        for user in self.get_users(self.cleaned_data['email'], password_replaced=True):
+            membernotification.password_reset_passkey(user.member)
 
 
 class JuntagricoSetPasswordForm(SetPasswordForm):
     """
-    Reset of the password with the link sent by email: also the way back if the passkeys are lost.
-    The passkeys are deleted, the account logs in with the new password and can add new passkeys.
+    Reset of the password with the link sent by email.
+    Refused if the account has a passkey that replaces the password, e.g. a link requested before the passkey was added.
     """
 
-    def save(self, commit=True):
-        user = super().save(commit)
-        if commit:
-            passkeys.delete_passkeys(user)
-        return user
+    def clean(self):
+        if passkeys.password_replaced(self.user):
+            raise ValidationError(passkey_required_message(), code='passkey_required')
+        return super().clean()
 
 
 class MultiplePermissionsRequiredMixin(PermissionRequiredMixin):

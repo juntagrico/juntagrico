@@ -31,6 +31,6 @@ def has_passkey(user):
     return enabled() and user.is_authenticated and credentials(user).exists()
 
 
-def delete_passkeys(user):
-    if enabled():
-        credentials(user).delete()
+def password_replaced(user):
+    """The password of the user does not work any more: no login with it and no password reset"""
+    return replaces_password() and has_passkey(user)
