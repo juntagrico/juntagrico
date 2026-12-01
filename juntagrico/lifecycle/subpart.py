@@ -10,8 +10,10 @@ def check_sub_part_consistency(instance):
     # allow controlled reactivation
     if (not instance.pk or instance._old['deactivation_date'] is not None) and instance.deactivation_date is None:
         with transaction.atomic():
-            instance.subscription.deactivation_date = None
-            instance.subscription.save()
+            # only save subscription if needed
+            if not instance.subscription.pk or instance.subscription.deactivation_date is not None:
+                instance.subscription.deactivation_date = None
+                instance.subscription.save()
             instance.subscription.subscriptionmembership_set.filter(member=instance.subscription.primary_member).update(
                 leave_date=None
             )
