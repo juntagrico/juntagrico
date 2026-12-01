@@ -2,6 +2,7 @@ import datetime
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from juntagrico.config import Config
@@ -35,18 +36,7 @@ def handle_sub_activated(sender, instance, **kwargs):
         # see https://github.com/juntagrico/juntagrico/pull/641
         return
     activation_date = instance.activation_date or datetime.date.today()
-    # TODO: allow partial activation (with only some members)
-    for member in instance.current_members:
-        current_sub = member.subscription_current is not None
-        sub_deactivated = current_sub and member.subscription_current.deactivation_date is not None
-        dates_do_not_overlap = current_sub and sub_deactivated and member.subscription_current.deactivation_date <= activation_date
-        if (current_sub and not sub_deactivated) or (current_sub and sub_deactivated and not dates_do_not_overlap):
-            raise ValidationError(
-                _('Ein:e Bezüger:in hat noch 1 aktive/n/s {subscription}').format(
-                    subscription=Config.vocabulary('subscription')
-                ),
-                code='invalid'
-            )
+    check_members_can_join(instance, activation_date)
     instance.activation_date = activation_date
     change_date = instance.activation_date
     if not getattr(instance, '__skip_part_activation__', False):
@@ -55,6 +45,37 @@ def handle_sub_activated(sender, instance, **kwargs):
     for sub_membership in instance.subscriptionmembership_set.all():
         sub_membership.join_date = change_date
         sub_membership.save()
+
+
+def check_members_can_join(instance, activation_date):
+    """
+    On activation, the members join the subscription on the activation date.
+    They must have left their other subscriptions before, the other subscriptions may continue with other members.
+    """
+    from juntagrico.entity.member import SubscriptionMembership
+    for sub_membership in instance.subscriptionmembership_set.select_related('member'):
+        other = (
+            SubscriptionMembership.objects
+            .filter(member=sub_membership.member, join_date__isnull=False)
+            .exclude(subscription=instance)
+            .exclude(leave_date__lt=activation_date)
+            .exclude(subscription__deactivation_date__lt=activation_date)
+            .select_related('subscription')
+            .first()
+        )
+        if other is not None:
+            leave_date = other.leave_date or other.subscription.deactivation_date
+            raise ValidationError(
+                _('{member} ist noch in {subscription} {id} bis {leave_date}. '
+                  'Das Austrittsdatum muss vor dem Aktivierungsdatum {activation_date} liegen.').format(
+                    member=sub_membership.member,
+                    subscription=Config.vocabulary('subscription'),
+                    id=other.subscription.id,
+                    leave_date=date_format(leave_date, 'SHORT_DATE_FORMAT') if leave_date else '?',
+                    activation_date=date_format(activation_date, 'SHORT_DATE_FORMAT'),
+                ),
+                code='member_in_other_subscription'
+            )
 
 
 def handle_sub_deactivated(sender, instance, **kwargs):
