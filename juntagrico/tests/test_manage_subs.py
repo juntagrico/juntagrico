@@ -78,19 +78,14 @@ class ManageSubValidationErrorTests(JuntagricoTestCase):
         self.assertTrue(any('nur 1 Abo gleichzeitig' in error for error in errors), errors)
         return errors
 
-    def testApplyShowsErrorAndAppliesOthers(self):
-        canceled_part = self.canceled_sub.parts.first()
-        response = self.assertPost(reverse('parts-apply'), {'parts[]': [self.blocked_part.id, canceled_part.id]}, code=302)
-        errors = self.assertErrorShown(response)
-        self.assertTrue(errors[0].startswith(f'Abo {self.sub2.id}: '), errors)
+    def testApplyShowsErrorAndRollsBack(self):
+        response = self.assertPost(reverse('parts-apply'), {'parts[]': [self.blocked_part.id]}, code=302)
+        self.assertErrorShown(response)
         self.blocked_part.refresh_from_db()
         self.sub2.refresh_from_db()
         self.assertIsNone(self.blocked_part.activation_date)
         self.assertIsNone(self.sub2.activation_date)
-        # the change of the other subscription is applied and notified
-        canceled_part.refresh_from_db()
-        self.assertFalse(canceled_part.active)
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 0)
 
     def testActivatePartShowsError(self):
         # the part can not be activated before its subscription

@@ -1,6 +1,5 @@
 import datetime
 
-from django.contrib.messages import get_messages
 from django.test import override_settings
 from django.urls import reverse
 
@@ -420,7 +419,7 @@ class SubAdminTests(JuntagricoTestCaseWithShares):
 
 @override_settings(ENABLE_SHARES=False)
 class SubAdminValidationErrorTests(JuntagricoTestCase):
-    """Checks that only run while saving show their error as message instead of a server error"""
+    """Checks that run while saving are validated before, the admin shows them as form errors"""
 
     @staticmethod
     def change_form_data(response):
@@ -444,10 +443,10 @@ class SubAdminValidationErrorTests(JuntagricoTestCase):
         url = reverse('admin:juntagrico_subscription_change', args=[self.sub2.pk])
         data = self.change_form_data(self.assertGet(url, member=self.admin))
         data['activation_date'] = datetime.date.today().isoformat()
-        response = self.assertPost(url, data, code=302, member=self.admin)
-        self.assertEqual(response.url, url)
-        errors = [str(message) for message in get_messages(response.wsgi_request)]
-        self.assertTrue(any('nur 1 Abo gleichzeitig' in error for error in errors), errors)
-        # rolled back
+        response = self.assertPost(url, data, member=self.admin)
+        # shown as form error, with the entered values
+        form = response.context['adminform'].form
+        self.assertIn('nur 1 Abo gleichzeitig', str(form.non_field_errors()))
+        self.assertEqual(form['activation_date'].value(), data['activation_date'])
         self.sub2.refresh_from_db()
         self.assertIsNone(self.sub2.activation_date)

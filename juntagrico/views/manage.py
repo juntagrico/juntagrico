@@ -598,59 +598,35 @@ class SubscriptionPendingView(PermissionRequiredMixin, ListView):
         return super().get_context_data(**kwargs)
 
 
-def apply_part_changes(subscription, parts, change_date):
-    """
-    Activates waiting and deactivates canceled parts of one subscription.
-    :return: lists of the activated and the deactivated parts
-    """
-    activated = []
-    deactivated = []
-    for part in parts:
-        # share the subscription instance: activating it once is seen by its other parts
-        part.subscription = subscription
-        if part.activation_date is None and part.deactivation_date is None:
-            activation_date = change_date
-            if subscription.activation_date is None:
-                # automatically activate subscription, but don't activate all parts
-                subscription.__skip_part_activation__ = True
-                subscription.activate(change_date)
-            elif activation_date is None or activation_date < subscription.activation_date:
-                # activate part, but not earlier than subscription was activated
-                activation_date = subscription.activation_date
-            part.activate(activation_date)
-            activated.append(part)
-        if part.cancellation_date is not None:
-            part.deactivate(change_date)
-            deactivated.append(part)
-    # deactivate entire subscription, if the last part was deactivated
-    if deactivated and not subscription.parts.waiting_or_active(change_date).exists():
-        subscription.deactivate(change_date)
-    return activated, deactivated
-
-
 @permission_required('juntagrico.change_subscriptionpart')
 @using_change_date
+@show_validation_errors
 def parts_apply(request, change_date):
-    """
-    Applies the changes of each subscription on its own:
-    a subscription that can not be changed is shown as error, the changes of the others are applied.
-    """
-    parts_by_subscription = {}
-    for part in SubscriptionPart.objects.filter(id__in=request.POST.getlist('parts[]')).order_by('subscription', 'id'):
-        parts_by_subscription.setdefault(part.subscription_id, []).append(part)
+    parts = SubscriptionPart.objects.filter(id__in=request.POST.getlist('parts[]'))
     activated = []
     deactivated = []
-    for subscription_id, parts in parts_by_subscription.items():
-        subscription = Subscription.objects.get(pk=subscription_id)
-        try:
-            with transaction.atomic():
-                subscription_activated, subscription_deactivated = apply_part_changes(subscription, parts, change_date)
-        except ValidationError as error:
-            for message in error.messages:
-                messages.error(request, f"{Config.vocabulary('subscription')} {subscription.id}: {message}")
-        else:
-            activated += subscription_activated
-            deactivated += subscription_deactivated
+    with transaction.atomic():
+        possibly_empty_subs = set()
+        for part in parts:
+            if part.activation_date is None and part.deactivation_date is None:
+                activation_date = change_date
+                if part.subscription.activation_date is None:
+                    # automatically activate subscription, but don't activate all parts
+                    part.subscription.__skip_part_activation__ = True
+                    part.subscription.activate(change_date)
+                elif activation_date is None or activation_date < part.subscription.activation_date:
+                    # activate part, but not earlier than subscription was activated
+                    activation_date = part.subscription.activation_date
+                part.activate(activation_date)
+                activated.append(part)
+            if part.cancellation_date is not None:
+                part.deactivate(change_date)
+                deactivated.append(part)
+                possibly_empty_subs.add(part.subscription)
+        # deactivate entire subscription, if the last part was deactivated
+        for subscription in possibly_empty_subs:
+            if not subscription.parts.waiting_or_active(change_date).exists():
+                subscription.deactivate(change_date)
     # send notifications
     if activated and deactivated:
         membernotification.subscription_changed(activated, deactivated, change_date)
