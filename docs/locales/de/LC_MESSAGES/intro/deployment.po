@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: juntagrico \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-24 15:50+0200\n"
+"POT-Creation-Date: 2026-12-02 13:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de_CH\n"
@@ -68,20 +68,20 @@ msgid "**Role-based validators.** Juntagrico provides specialized validators tha
 msgstr "**Rollenbasierte Validatoren.** Juntagrico bietet spezialisierte Validatoren, die strenge Regeln nur für Benutzer mit erweiterten Berechtigungen anwenden:"
 
 #: ../../intro/deployment.rst:77
-msgid "``StaffOnlyPasswordValidator`` — applies the wrapped validators to staff and superusers only."
-msgstr "``StaffOnlyPasswordValidator`` — wendet die eingebetteten Validatoren nur auf Staff- und Super-Benutzer an."
+msgid "``juntagrico.password_validation.StaffOnlyPasswordValidator`` — applies the wrapped validators to staff and superusers only."
+msgstr "``juntagrico.password_validation.StaffOnlyPasswordValidator`` — wendet die umschlossenen Validatoren nur auf Mitarbeitende und Superuser an."
 
 #: ../../intro/deployment.rst:79
-msgid "``PermittedOnlyPasswordValidator`` — extends the above to users who have any permissions or group memberships."
-msgstr "``PermittedOnlyPasswordValidator`` — erweitert das oben Gesagte auf Benutzer, die irgendwelche Berechtigungen oder Gruppenmitgliedschaften haben."
+msgid "``juntagrico.password_validation.PermittedOnlyPasswordValidator`` — extends the above to users who have any permissions or group memberships."
+msgstr "``juntagrico.password_validation.PermittedOnlyPasswordValidator`` — erweitert dies auf Benutzer, die über Berechtigungen oder Gruppenmitgliedschaften verfügen."
 
 #: ../../intro/deployment.rst:81
-msgid "``PrivilegedOnlyPasswordValidator`` — further extends to users who coordinate activity areas or depots."
-msgstr "``PrivilegedOnlyPasswordValidator`` — erweitert weiter auf Benutzer, die Aktivitätsbereiche oder Depots koordinieren."
+msgid "``juntagrico.password_validation.PrivilegedOnlyPasswordValidator`` — further extends to users who coordinate activity areas or depots."
+msgstr "``juntagrico.password_validation.PrivilegedOnlyPasswordValidator`` — erweitert dies auf Benutzer, die Tätigkeitsbereiche oder Depots koordinieren."
 
 #: ../../intro/deployment.rst:83
-msgid "``GroupOnlyPasswordValidator`` — applies validators only to members of a specific group (default: ``'NeedsStrongPassword'``)."
-msgstr "``GroupOnlyPasswordValidator`` — wendet Validatoren nur auf Mitglieder einer bestimmten Gruppe an (Standard: ``'NeedsStrongPassword'``)."
+msgid "``juntagrico.password_validation.GroupOnlyPasswordValidator`` — applies validators only to members of a specific group (default: ``'NeedsStrongPassword'``)."
+msgstr "``juntagrico.password_validation.GroupOnlyPasswordValidator`` — wendet Validatoren nur auf Mitglieder einer bestimmten Gruppe an (Standard: ``'NeedsStrongPassword'``)."
 
 #: ../../intro/deployment.rst:86
 msgid "Example — require strong passwords for staff and coordinators:"
@@ -127,9 +127,9 @@ msgstr "Die Drittanbieter-App ``impersonate`` ist jetzt optional. Wenn sie nicht
 msgid "If you do use impersonation, you can restrict who may impersonate other users using the helpers in ``juntagrico.defaults``:"
 msgstr "Wenn du die Impersonalisierung verwendest, kannst du einschränken, wer andere Benutzer impersonieren darf, mit den Helfern in ``juntagrico.defaults``:"
 
-#: ../../intro/deployment.rst:165
-msgid "The ``CUSTOM_ALLOW`` value should be a dotted path to a callable, for example ``'juntagrico.defaults.allow_group'`` configured with an `'impersonators'`` group. Similarly, ``CUSTOM_USER_QUERYSET`` should be a string like ``'juntagrico.defaults.unprivileged_only'``."
-msgstr "Der ``CUSTOM_ALLOW``-Wert sollte ein mit Punkten getrennter Pfad zu einem aufrufbaren Objekt sein, zum Beispiel ``'juntagrico.defaults.allow_group'`` konfiguriert mit einer `'impersonators'``-Gruppe. Ebenso sollte ``CUSTOM_USER_QUERYSET`` ein String wie ``'juntagrico.defaults.unprivileged_only'`` sein."
+#: ../../intro/deployment.rst:182
+msgid "Replace ``myapp`` with your project name. The ``CUSTOM_ALLOW`` value should be a dotted path to a callable, for example ``'juntagrico.defaults.allow_group'`` configured with an `'impersonators'`` group. Similarly, ``CUSTOM_USER_QUERYSET`` should be a string like ``'juntagrico.defaults.unprivileged_only'``."
+msgstr "Ersetze ``myapp`` durch den Namen deines Projekts. Der Wert von ``CUSTOM_ALLOW`` sollte ein durch Punkte getrennter Pfad zu einer aufrufbaren Funktion sein, zum Beispiel ``'juntagrico.defaults.allow_group'``, konfiguriert mit der Gruppe ``'impersonators'``. Ebenso sollte ``CUSTOM_USER_QUERYSET`` eine Zeichenkette wie ``'juntagrico.defaults.unprivileged_only'`` sein."
 
 #: ../../intro/deployment.rst:170
 msgid "Available queryset presets:"

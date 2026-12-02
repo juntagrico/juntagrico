@@ -126,6 +126,9 @@ class CoordinatorBaseMixin(BaseModelAdmin):
     def has_add_permission(self, request):
         return self._has_permission(request, None, 'add') or super().has_add_permission(request)
 
+    def has_full_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj)
+
     def has_change_permission(self, request, obj=None):
         return self._has_permission(request, obj, 'change') or super().has_change_permission(request)
 
