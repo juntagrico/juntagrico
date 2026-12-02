@@ -367,6 +367,62 @@ class SubAdminTests(JuntagricoTestCaseWithShares):
         # confirm sub is consistent
         sub.save()
 
+    def testReplacingCanceledPartWithNewPart(self):
+        # deactivating an existing part and adding a new part in one save should work
+        today = datetime.date.today()
+        activation_date = today - datetime.timedelta(days=30)
+        cancellation_date = today - datetime.timedelta(days=1)
+        sub = self.create_sub(self.depot, self.sub_type, activation_date)
+        self.member4.join_subscription(sub, True)
+        part = sub.parts.first()
+        data = {
+            'primary_member': str(self.member4.id),
+            'depot': str(self.depot.id),
+            'future_depot': '',
+            'start_date': activation_date.strftime('%d.%m.%Y'),
+            'initial-start_date': activation_date.isoformat(),
+            'activation_date': activation_date.strftime('%d.%m.%Y'),
+            'cancellation_date': '',
+            'end_date': '',
+            'deactivation_date': '',
+            'identifier': '',
+            'notes': '',
+            'subscriptionmembership_set-TOTAL_FORMS': '1',
+            'subscriptionmembership_set-INITIAL_FORMS': '1',
+            'subscriptionmembership_set-0-id': str(sub.subscriptionmembership_set.first().id),
+            'subscriptionmembership_set-0-subscription': str(sub.id),
+            'subscriptionmembership_set-0-member': str(self.member4.id),
+            'subscriptionmembership_set-0-join_date': activation_date.strftime('%d.%m.%Y'),
+            'subscriptionmembership_set-0-leave_date': '',
+            'parts-TOTAL_FORMS': '2',
+            'parts-INITIAL_FORMS': '1',
+            'parts-0-id': str(part.id),
+            'parts-0-subscription': str(sub.id),
+            'parts-0-activation_date': activation_date.strftime('%d.%m.%Y'),
+            'parts-0-cancellation_date': cancellation_date.strftime('%d.%m.%Y'),
+            'parts-0-deactivation_date': cancellation_date.strftime('%d.%m.%Y'),
+            'parts-0-type': str(self.sub_type.id),
+            'parts-1-id': '',
+            'parts-1-subscription': str(sub.id),
+            'parts-1-activation_date': today.strftime('%d.%m.%Y'),
+            'parts-1-cancellation_date': '',
+            'parts-1-deactivation_date': '',
+            'parts-1-type': str(self.sub_type3.id),
+            'extra_subscription_set-TOTAL_FORMS': '0',
+            'extra_subscription_set-INITIAL_FORMS': '0',
+            'surcharges-TOTAL_FORMS': '0',
+            'surcharges-INITIAL_FORMS': '0',
+            'absences-TOTAL_FORMS': '0',
+            'absences-INITIAL_FORMS': '0',
+        }
+        self.assertPost(reverse('admin:juntagrico_subscription_change', args=[sub.id]),
+                        data=data, member=self.admin, code=302)
+
+        sub.refresh_from_db()
+        self.assertEqual(sub.deactivation_date, None)
+        part.refresh_from_db()
+        self.assertEqual(part.deactivation_date, cancellation_date)
+
     def testControlledSubReactivationByNewPart(self):
         sub = self.deactivated_sub
         data = {
