@@ -151,6 +151,31 @@ Change admin sub menu entries of:
 
 Note: ``emails.html`` and ``lists.html`` are single-item menu entries without blocks and cannot be extended.
 
+Start Page Templates
+--------------------
+
+.. _reference-templates-home:
+
+home.html
+^^^^^^^^^
+
+Blocks:
+
+- ``messages``: Info banners above the start page, e.g. unconfirmed email address or unpaid shares.
+  Addons may add their own banners.
+- ``jobs``: Promoted and upcoming jobs
+- ``areas``: Activity areas
+
+Example:
+
+.. code-block:: html
+
+    {% extends 'home.html' %}
+    {% block messages %}
+        {{ block.super }}
+        {% include 'your/own/banner.html' %}
+    {% endblock %}
+
 Login Templates
 ---------------
 
