@@ -151,6 +151,32 @@ Change admin sub menu entries of:
 
 Note: ``emails.html`` and ``lists.html`` are single-item menu entries without blocks and cannot be extended.
 
+Login Templates
+---------------
+
+.. _reference-templates-login:
+
+registration/login.html
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Blocks:
+
+- ``username_autocomplete``: value of the ``autocomplete`` attribute of the email field, default ``username``.
+  E.g. ``username webauthn`` to offer passkeys in the email field.
+- ``login_options``: normally empty, after the login button. May be used by addons for further ways to log in.
+
+Example:
+
+.. code-block:: html
+
+    {% extends 'registration/login.html' %}
+    {% block login_options %}
+        {{ block.super }}
+        {% include 'your/own/login_option.html' %}
+    {% endblock %}
+
+To explain a refused login on this page, see :ref:`set_login_error <reference-hooks-set_login_error>`.
+
 Signup Templates
 ----------------
 
