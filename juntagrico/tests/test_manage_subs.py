@@ -1,3 +1,5 @@
+from django.contrib.messages import get_messages
+from django.core import mail
 from django.urls import reverse
 
 from . import JuntagricoTestCase
@@ -65,3 +67,42 @@ class ManageSubRecentListTests(JuntagricoTestCase):
         })
         # member2 has no access
         self.assertGet(reverse('manage-sub-recent'), member=self.member2, code=403)
+
+
+class ManageSubValidationErrorTests(JuntagricoTestCase):
+    """Changes that are not possible are shown as error message instead of a server error"""
+
+    def setUp(self):
+        super().setUp()
+        # member3 is still in the active self.sub: sub2 can not be activated
+        self.member3.join_subscription(self.sub2)
+        self.blocked_part = self.sub2.parts.first()
+
+    def assertErrorShown(self, response):
+        errors = [str(message) for message in get_messages(response.wsgi_request)]
+        self.assertTrue(any('nur 1 Abo gleichzeitig' in error for error in errors), errors)
+        return errors
+
+    def testApplyShowsErrorAndRollsBack(self):
+        response = self.assertPost(reverse('parts-apply'), {'parts[]': [self.blocked_part.id]}, code=302)
+        self.assertErrorShown(response)
+        self.blocked_part.refresh_from_db()
+        self.sub2.refresh_from_db()
+        self.assertIsNone(self.blocked_part.activation_date)
+        self.assertIsNone(self.sub2.activation_date)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def testActivatePartShowsError(self):
+        # the part can not be activated before its subscription
+        response = self.assertGet(reverse('part-activate', args=[self.blocked_part.id]), code=302)
+        self.assertTrue(list(get_messages(response.wsgi_request)))
+        self.blocked_part.refresh_from_db()
+        self.assertIsNone(self.blocked_part.activation_date)
+
+    def testActivateTrialShowsErrorAndRollsBack(self):
+        response = self.assertGet(reverse('manage-trial-activate', args=[self.blocked_part.id]), code=302)
+        self.assertErrorShown(response)
+        self.blocked_part.refresh_from_db()
+        self.sub2.refresh_from_db()
+        self.assertIsNone(self.blocked_part.activation_date)
+        self.assertIsNone(self.sub2.activation_date)

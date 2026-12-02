@@ -28,7 +28,7 @@ from juntagrico.util import return_to_previous_location, temporal
 from juntagrico.util.auth import MultiplePermissionsRequiredMixin
 from juntagrico.util.management_list import get_changedate
 from juntagrico.util.views_admin import date_from_get
-from juntagrico.view_decorators import using_change_date
+from juntagrico.view_decorators import show_validation_errors, using_change_date
 
 
 class DateRangeMixin:
@@ -236,6 +236,7 @@ class SubscriptionPendingView(PermissionRequiredMixin, ListView):
 
 @permission_required('juntagrico.change_subscriptionpart')
 @using_change_date
+@show_validation_errors
 def parts_apply(request, change_date):
     parts = SubscriptionPart.objects.filter(id__in=request.POST.getlist('parts[]'))
     with transaction.atomic():
@@ -256,6 +257,7 @@ def parts_apply(request, change_date):
 
 @permission_required('juntagrico.change_subscriptionpart')
 @using_change_date
+@show_validation_errors
 def activate_part(request, change_date, part_id):
     part = get_object_or_404(SubscriptionPart, id=part_id)
     if part.activation_date is None and part.deactivation_date is None:
@@ -265,6 +267,7 @@ def activate_part(request, change_date, part_id):
 
 @permission_required('juntagrico.change_subscriptionpart')
 @using_change_date
+@show_validation_errors
 def cancel_part(request, change_date, part_id):
     part = get_object_or_404(SubscriptionPart, id=part_id)
     part.cancel(change_date)
@@ -274,6 +277,7 @@ def cancel_part(request, change_date, part_id):
 
 @permission_required('juntagrico.change_subscriptionpart')
 @using_change_date
+@show_validation_errors
 def deactivate_part(request, change_date, part_id):
     part = get_object_or_404(SubscriptionPart, id=part_id)
     part.deactivate(change_date)
@@ -293,6 +297,7 @@ class SubscriptionTrialPartView(PermissionRequiredMixin, ListView):
 
 @permission_required('juntagrico.change_subscriptionpart')
 @using_change_date
+@show_validation_errors
 def activate_trial(request, change_date, part_id):
     part = get_object_or_404(SubscriptionPart, id=part_id)
     part.subscription.activate(change_date)  # automatically activate subscription, if it isn't already
@@ -316,6 +321,7 @@ def continue_trial(request, part_id, template_name='juntagrico/my/subscription/t
 
 
 @permission_required('juntagrico.change_subscriptionpart')
+@show_validation_errors
 def deactivate_trial(request, part_id):
     part = get_object_or_404(SubscriptionPart, id=part_id)
     end_date = parse_date(request.POST.get('end_date') or '') or part.end_of_trial_date
