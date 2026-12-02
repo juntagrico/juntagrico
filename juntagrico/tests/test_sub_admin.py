@@ -1,8 +1,9 @@
 import datetime
 
+from django.test import override_settings
 from django.urls import reverse
 
-from . import JuntagricoTestCaseWithShares
+from . import JuntagricoTestCase, JuntagricoTestCaseWithShares
 from ..entity.subs import Subscription
 
 
@@ -414,3 +415,38 @@ class SubAdminTests(JuntagricoTestCaseWithShares):
         self.assertTrue(sub.active)
         # confirm sub is consistent
         sub.save()
+
+
+@override_settings(ENABLE_SHARES=False)
+class SubAdminValidationErrorTests(JuntagricoTestCase):
+    """Checks that run while saving are validated before, the admin shows them as form errors"""
+
+    @staticmethod
+    def change_form_data(response):
+        """POST data of the change form with its current values"""
+        data = {}
+        forms = [response.context['adminform'].form]
+        for inline in response.context['inline_admin_formsets']:
+            management_form = inline.formset.management_form
+            for name, field in management_form.fields.items():
+                data[management_form.add_prefix(name)] = management_form.initial.get(name, field.initial)
+            forms += inline.formset.forms
+        for form in forms:
+            for name, field in form.fields.items():
+                value = form.initial.get(name, field.initial)
+                data[form.add_prefix(name)] = '' if value is None else getattr(value, 'pk', value)
+        return data
+
+    def testActivationShowsError(self):
+        # member3 is still in the active self.sub: sub2 can not be activated
+        self.member3.join_subscription(self.sub2)
+        url = reverse('admin:juntagrico_subscription_change', args=[self.sub2.pk])
+        data = self.change_form_data(self.assertGet(url, member=self.admin))
+        data['activation_date'] = datetime.date.today().isoformat()
+        response = self.assertPost(url, data, member=self.admin)
+        # shown as form error, with the entered values
+        form = response.context['adminform'].form
+        self.assertIn('nur 1 Abo gleichzeitig', str(form.non_field_errors()))
+        self.assertEqual(form['activation_date'].value(), data['activation_date'])
+        self.sub2.refresh_from_db()
+        self.assertIsNone(self.sub2.activation_date)
