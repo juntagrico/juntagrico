@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: juntagrico \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-24 15:50+0200\n"
+"POT-Creation-Date: 2026-12-02 13:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de_CH\n"
@@ -200,15 +200,9 @@ msgstr ""
 "(\"Mitarbeiter-Status\") und Superuser-Status (\"Administrator-Status\") "
 "gewährt werden. Diese haben folgende Auswirkungen:"
 
-#: ../../reference/permissions.rst:69 c2bd2ffa717349a294110cdd953c37df
-msgid ""
-"staff status: Allows the user to login to the django admin page "
-"(\"Datenverwaltung\"), to see which version of juntagrico is installed "
-"and to contact any member via email."
-msgstr ""
-"Mitarbeiter-Status: Ermöglicht dem Benutzer, sich auf der Django-Admin-"
-"Seite (\"Datenverwaltung\") anzumelden, zu sehen, welche Version von "
-"Juntagrico installiert ist und jedes Mitglied per E-Mail zu kontaktieren."
+#: ../../reference/permissions.rst:69
+msgid "staff status: Grants access to the django admin page (\"Datenverwaltung\"), the configuration page and the version page."
+msgstr "Mitarbeiter-Status: Gewährt Zugriff auf die Django-Admin-Seite (\"Datenverwaltung\"), die Konfigurationsseite und die Versionsseite."
 
 #: ../../reference/permissions.rst:70 751dd46731ae41cea0aaa563bb100127
 msgid ""
@@ -218,76 +212,159 @@ msgstr ""
 "Superuser-Status: Gewährt dem Benutzer alle Berechtigungen, ausgenommen "
 "die Benachrichtigungs-Berechtigungen, die speziell gewährt werden müssen."
 
-#: ../../reference/permissions.rst:73 a1a5eff1b23a4ea687a2752c3936ffc3
+#: ../../reference/permissions.rst:73
+msgid "Make sure to restrict who can impersonate other users. By default all staff members can impersonate, which may allow them to escalate their permissions. See :ref:`Impersonation <intro-deployment-optional-impersonation>`."
+msgstr "Stelle sicher, dass du einschränkst, wer andere Benutzer impersonieren darf. Standardmässig können alle Mitarbeitenden andere Benutzer impersonieren, wodurch sie möglicherweise ihre Berechtigungen erweitern können. Siehe :ref:`Impersonalisierung <intro-deployment-optional-impersonation>`."
+
+#: ../../reference/permissions.rst:77 01d0aad2306e4668b836d0a9e8c1f79c
 msgid "Dependent permissions"
 msgstr "Abhängige Berechtigungen"
 
 #: ../../reference/permissions.rst:74 208d0f8a19fd4fce87e49fa270792a95
 msgid ""
-"In order to be able to edit some types of entities not only the "
-"``change`` permission of this entity type has to be granted to a member "
-"but also some dependent permissions."
+"Some entities have related objects that can only be seen or modified, if "
+"the respective permissions for the related entity is also granted. Those "
+"related entities are listed below."
 msgstr ""
-"Um bestimmte Entitätsarten bearbeiten zu können, muss nicht nur die "
-"``change``-Berechtigung für diesen Entitätstyp einem Mitglied gewährt "
-"werden, sondern auch einige abhängige Berechtigungen."
+"Einige Entitäten haben zugehörige Objekte, die nur angezeigt oder geändert "
+"werden können, wenn auch die entsprechenden Berechtigungen für die "
+"zugehörige Entität erteilt wurden. Diese zugehörigen Entitäten sind unten "
+"aufgeführt."
 
-#: ../../reference/permissions.rst:78 602e0f1907de4a2587838723ae7ea159
+#: ../../reference/permissions.rst:81
+msgid "E.g. The location of a job type can only be changed, if at least view permissions for locations are also granted."
+msgstr "Zum Beispiel kann der Standort eines Jobtyps nur geändert werden, wenn mindestens Anzeigeberechtigungen für Standorte erteilt wurden."
+
+#: ../../reference/permissions.rst:84
 msgid "Subscription"
 msgstr "Abonnement"
 
-#: ../../reference/permissions.rst:79 90ba4d112eae4303a885c3ce5d6f24a7
-msgid ""
-"Also requires change permissions for subscription parts and subscription "
-"membership. And view permission for members."
-msgstr ""
-"Erfordert zudem Änderungsberechtigungen für Abonnement-Teile und "
-"Abonnement-Mitgliedschaft. Und Anzeigeberechtigung für Mitglieder."
+#: ../../reference/permissions.rst:86
+msgid "Depots"
+msgstr "Depots"
 
-#: ../../reference/permissions.rst:83 88ea3b7914f64b02a31ae083b08e8d8e
-msgid "Jobs"
-msgstr "Jobs"
+#: ../../reference/permissions.rst:87
+msgid "Subscription membership"
+msgstr "Abonnement-Mitgliedschaft"
 
-#: ../../reference/permissions.rst:84 871d0d54a04c468a850a29aa4762cc84
-msgid ""
-"Also requires change permission for assignments and job extras. And view "
-"permission for job types and members."
-msgstr ""
-"Erfordert zudem Änderungsberechtigung für Einsätze und Job-Zusätze. Und "
-"Anzeigeberechtigung für Job-Typen und Mitglieder."
+#: ../../reference/permissions.rst:88
+msgid "Subscription parts"
+msgstr "Abonnement-Teile"
 
-#: ../../reference/permissions.rst:88 8409cebab8dc4656a7e3f3a92da5feef
+#: ../../reference/permissions.rst:91
+msgid "Recurring Jobs"
+msgstr "Wiederkehrende Jobs"
+
+#: ../../reference/permissions.rst:93 ../../reference/permissions.rst:109
 msgid "Job Types"
 msgstr "Job-Typen"
 
-#: ../../reference/permissions.rst:89 ../../reference/permissions.rst:93
-#: 63bdddfe45fd440f9223d8bed9277657 9defaf17cf7c484db890b852d32cf88b
-msgid "Also require at least view permission for locations."
-msgstr "Erfordert zudem mindestens Anzeigeberechtigung für Orte."
+#: ../../reference/permissions.rst:94 ../../reference/permissions.rst:103
+msgid "Assignments"
+msgstr "Einsätze"
 
-#: ../../reference/permissions.rst:92 0d3818dad3cf4b8ca1e460c3013258d4
-msgid "Depot"
-msgstr "Depot"
+#: ../../reference/permissions.rst:95 ../../reference/permissions.rst:104
+#: ../../reference/permissions.rst:113 ../../reference/permissions.rst:127
+#: ../../reference/permissions.rst:167
+msgid "Contacts"
+msgstr "Kontakte"
 
-#: ../../reference/permissions.rst:96 79f6ce7829e345118fa84d808c709fb9
+#: ../../reference/permissions.rst:96 ../../reference/permissions.rst:106
+msgid "``juntagrico.can_edit_past_jobs`` is required to edit jobs that are in the past."
+msgstr "Zum Bearbeiten vergangener Jobs ist ``juntagrico.can_edit_past_jobs`` erforderlich."
+
+#: ../../reference/permissions.rst:99
+msgid "One-time Jobs"
+msgstr "Einmalige Jobs"
+
+#: ../../reference/permissions.rst:101 ../../reference/permissions.rst:111
+msgid "Activity areas"
+msgstr "Tätigkeitsbereiche"
+
+#: ../../reference/permissions.rst:102 ../../reference/permissions.rst:112
+#: ../../reference/permissions.rst:125
+msgid "Locations"
+msgstr "Standorte"
+
+#: ../../reference/permissions.rst:105 ../../reference/permissions.rst:114
+msgid "Job extras"
+msgstr "Job-Zusätze"
+
+#: ../../reference/permissions.rst:116
 msgid "Deliveries"
 msgstr "Lieferungen"
 
-#: ../../reference/permissions.rst:97 f285f21b9bcd4011b3a2469d6c64eb4e
-msgid "Also requires change permission for deliver item."
-msgstr "Erfordert zudem Änderungsberechtigung für Lieferartikel."
+#: ../../reference/permissions.rst:119 ../../reference/permissions.rst:133
+msgid "Subscription bundles"
+msgstr "Abonnementpakete"
 
-#: ../../reference/permissions.rst:100 94c47af3504c4b07abe8e6a60c32532b
+#: ../../reference/permissions.rst:120
+msgid "Delivery items"
+msgstr "Lieferartikel"
+
+#: ../../reference/permissions.rst:123
+msgid "Depot"
+msgstr "Depot"
+
+#: ../../reference/permissions.rst:126 ../../reference/permissions.rst:134
+msgid "Depot subscription type conditions"
+msgstr "Bedingungen für Depot-Abonnementtypen"
+
+#: ../../reference/permissions.rst:128
+msgid "Depot coordinators"
+msgstr "Depot-Koordinatoren"
+
+#: ../../reference/permissions.rst:131
+msgid "Subscription Types"
+msgstr "Abonnementtypen"
+
+#: ../../reference/permissions.rst:137
+msgid "Subscription Bundles"
+msgstr "Abonnementpakete"
+
+#: ../../reference/permissions.rst:139
+msgid "Subscription categories"
+msgstr "Abonnementkategorien"
+
+#: ../../reference/permissions.rst:140 ../../reference/permissions.rst:151
+msgid "Subscription types"
+msgstr "Abonnementtypen"
+
+#: ../../reference/permissions.rst:141 ../../reference/permissions.rst:146
+msgid "Product sizes"
+msgstr "Produktgrössen"
+
+#: ../../reference/permissions.rst:144
+msgid "Subscription Products"
+msgstr "Abonnementprodukte"
+
+#: ../../reference/permissions.rst:149
+msgid "Billing Periods"
+msgstr "Abrechnungsperioden"
+
+#: ../../reference/permissions.rst:154 ../../reference/permissions.rst:161
+msgid "Members"
+msgstr "Mitglieder"
+
+#: ../../reference/permissions.rst:156
+msgid "Subscription memberships"
+msgstr "Abonnement-Mitgliedschaften"
+
+#: ../../reference/permissions.rst:159
 msgid "Shares"
 msgstr "Anteilscheine"
 
-#: ../../reference/permissions.rst:101 cd7ed5ac60a64d7e837b1a2233c42b0e
-msgid "Also require at least view permission for members."
-msgstr "Erfordert zudem mindestens Anzeigeberechtigung für Mitglieder."
+#: ../../reference/permissions.rst:164
+msgid "Activity Areas"
+msgstr "Tätigkeitsbereiche"
 
-#: ../../reference/permissions.rst:105 5754725c460a48eda9b70d181776d4a7
-msgid "Area and Depot Admins"
-msgstr "Bereichs- und Depot-Admins"
+#: ../../reference/permissions.rst:166
+msgid "Area coordinators"
+msgstr "Bereichskoordinatoren"
+
+#: ../../reference/permissions.rst:171
+msgid "Area and Depot Coordinators"
+msgstr "Bereichs- und Depot-Koordinatoren"
 
 #: ../../reference/permissions.rst:107 bb091a94c858400d947104ec8bfd6b52
 msgid "Depot Coordinators"
@@ -716,6 +793,14 @@ msgstr "E-Mail-Berechtigungen"
 msgid "These permissions are related to sending emails."
 msgstr "Diese Berechtigungen beziehen sich auf das Senden von E-Mails."
 
+#: ../../reference/permissions.rst:366
+msgid "juntagrico.can_load_templates"
+msgstr "juntagrico.can_load_templates"
+
+#: ../../reference/permissions.rst:367
+msgid "Person can display and load email templates in the email form."
+msgstr "Person kann E-Mail-Vorlagen im E-Mail-Formular anzeigen und laden."
+
 #: ../../reference/permissions.rst:300 ../../reference/permissions.rst:313
 #: ../../reference/permissions.rst:323 2c8bd66802c64121937699fb407adcb3
 #: f724f588b28947a8a6127b396aede468 f8d2f5272745470c93e9e4fad1639f14
@@ -726,13 +811,13 @@ msgstr "juntagrico.can_send_mails"
 msgid "Person can in general send emails to anyone."
 msgstr "Person kann allgemein E-Mails an beliebige Personen senden."
 
-#: ../../reference/permissions.rst:303 7c156dba6d904dd888f0dfe3b9f322fb
+#: ../../reference/permissions.rst:373
 msgid ""
-"If you want to give limited access to send emails, use the area admin or "
-"depot admin features."
+"If you want to give limited access to send emails, use the area or depot "
+"coordinator features."
 msgstr ""
-"Wenn du begrenzten Zugriff zum Senden von E-Mails geben möchtest, "
-"verwende die Bereichs-Admin- oder Depot-Admin-Funktionen."
+"Wenn du den E-Mail-Versand auf bestimmte Personenkreise beschränken möchtest, "
+"verwende die Funktionen für Bereichs- oder Depot-Koordinatoren."
 
 #: ../../reference/permissions.rst:306 ../../reference/permissions.rst:316
 #: ../../reference/permissions.rst:326 58fe6b30ef004415aadd161a91d93999
