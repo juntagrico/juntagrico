@@ -79,6 +79,31 @@ Arguments:
 - model: String
 - inline: InlineModelAdmin
 
+Authentication Hooks
+--------------------
+
+.. _reference-hooks-set_login_error:
+
+set_login_error
+^^^^^^^^^^^^^^^
+``juntagrico.util.auth.set_login_error(request, message)``
+
+Lets an authentication backend explain why it refused a login.
+The login page shows the message instead of the generic error.
+
+Typically the backend is placed before ``juntagrico.util.auth.AuthenticateWithEmail`` in ``AUTHENTICATION_BACKENDS``,
+verifies the credentials, calls ``set_login_error`` and raises ``django.core.exceptions.PermissionDenied``
+to stop the other backends from logging in.
+
+.. warning::
+    Only call it after the credentials were verified. Otherwise the message reveals information about the account.
+    The message may contain HTML: escape any user input.
+
+Arguments:
+
+- request: HttpRequest, as passed to the ``authenticate`` method of the backend
+- message: String
+
 Config Hooks
 ------------
 

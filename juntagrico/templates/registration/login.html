@@ -11,7 +11,8 @@
                     {% trans "Email" %} {% config "demouser" %}
                 </label>
                 <div class="controls col-md-6">
-                    <input type="text" class="form-control" name="username" id="username" placeholder="{% trans "Email-Adresse" %}"/>
+                    <input type="text" class="form-control" name="username" id="username" placeholder="{% trans "Email-Adresse" %}"
+                           autocomplete="{% block username_autocomplete %}username{% endblock %}"/>
                 </div>
             </div>
             <div class="form-group row">
@@ -19,7 +20,8 @@
                     {% trans "Passwort" %} {% config "demopwd" %}
                 </label>
                 <div class="controls col-md-6">
-                    <input type="password" class="form-control" name="password" id="password" placeholder="{% trans "Passwort" %}"/>
+                    <input type="password" class="form-control" name="password" id="password" placeholder="{% trans "Passwort" %}"
+                           autocomplete="current-password"/>
                 </div>
             </div>
             {% if form.errors %}
@@ -43,6 +45,7 @@
                     </button>
                 </div>
             </div>
+            {% block login_options %}{% endblock %}
             <div class="form-group row">
                 <div class="offset-md-3 col-md-6">
                     <a href="{% url 'password_reset' %}">
