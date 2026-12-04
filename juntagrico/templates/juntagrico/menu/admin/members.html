@@ -26,6 +26,13 @@
                             {% blocktrans %}Inaktive{% endblocktrans %}
                         </a>
                     </li>
+                    {% if perms.auth.view_user %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'manage-member-privileged' %}">
+                                {% blocktrans %}Mit Verwaltungsrechten{% endblocktrans %}
+                            </a>
+                        </li>
+                    {% endif %}
                     {% config "enable_membership" as c_enable_membership %}
                     {% if c_enable_membership %}
                         {% if perms.juntagrico.view_membership or perms.juntagrico.change_membership %}
