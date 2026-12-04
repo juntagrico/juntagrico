@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="alert alert-info passkey-invitation">
+    {% blocktrans trimmed %}
+        Melde dich künftig ohne Passwort an: richte einen Passkey ein.
+    {% endblocktrans %}
+    <a href="{% url 'passkeys' %}" class="alert-link">{% trans "Passkey einrichten" %}</a>
+    <form method="post" action="{% url 'passkey-invitation-dismiss' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="btn btn-link btn-sm alert-link p-0 ml-2">{% trans "Später" %}</button>
+    </form>
+</div>

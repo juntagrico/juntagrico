@@ -1,6 +1,7 @@
 
 from django.contrib.auth.backends import ModelBackend
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, _unicode_ci_compare
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm, _unicode_ci_compare
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -9,6 +10,7 @@ from django.core.exceptions import ValidationError, PermissionDenied
 from django.utils.text import format_lazy
 from django.utils.translation import gettext as _, gettext_lazy
 
+from juntagrico import passkeys
 from juntagrico.config import Config
 from juntagrico.mailer import membernotification
 from juntagrico.models import Member
@@ -40,6 +42,25 @@ class AuthenticateWithEmail(ModelBackend):
             raise PermissionDenied from exp
 
 
+PASSKEY_REQUIRED = gettext_lazy(
+    'Für dein Konto ist ein Passkey eingerichtet. Melde dich mit dem Passkey an. '
+    'Hast du keinen Zugriff mehr darauf, wende dich an {contact}.'
+)
+
+
+def passkey_required_message():
+    return format_lazy(PASSKEY_REQUIRED, contact=Config.contacts('for_members'))
+
+
+def check_password_login_allowed(user):
+    """
+    A passkey replaces the password: no login with the password while the account has a passkey.
+    Called after the password was checked, therefore the message does not reveal whether an account has a passkey.
+    """
+    if passkeys.password_replaced(user):
+        raise ValidationError(passkey_required_message(), code='passkey_required')
+
+
 class JuntagricoAuthenticationForm(AuthenticationForm):
     error_messages = {
         'invalid_login': gettext_lazy('Sorry, das ist kein gültiges Login'),
@@ -69,6 +90,14 @@ class JuntagricoAuthenticationForm(AuthenticationForm):
                 code='mail_unconfirmed',
             )
 
+        check_password_login_allowed(user)
+
+
+class JuntagricoAdminAuthenticationForm(AdminAuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        check_password_login_allowed(user)
+
 
 class JuntagricoLoginView(LoginView):
     form_class = JuntagricoAuthenticationForm
@@ -89,13 +118,36 @@ class JuntagricoLoginView(LoginView):
 
 
 class JuntagricoPasswordResetForm(PasswordResetForm):
-    def get_users(self, email):
+    """
+    Accounts with a passkey that replaces the password get no reset link, but an email to contact the administration.
+    The page after the request looks the same for all addresses: it does not reveal whether an account has a passkey.
+    """
+
+    def get_users(self, email, password_replaced=False):
         active_members = Member.objects.active().filter(email__iexact=email)
         return (
             member.user
             for member in active_members
             if member.user.has_usable_password() and _unicode_ci_compare(email, member.email)
+            and passkeys.password_replaced(member.user) == password_replaced
         )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        for user in self.get_users(self.cleaned_data['email'], password_replaced=True):
+            membernotification.password_reset_passkey(user.member)
+
+
+class JuntagricoSetPasswordForm(SetPasswordForm):
+    """
+    Reset of the password with the link sent by email.
+    Refused if the account has a passkey that replaces the password, e.g. a link requested before the passkey was added.
+    """
+
+    def clean(self):
+        if passkeys.password_replaced(self.user):
+            raise ValidationError(passkey_required_message(), code='passkey_required')
+        return super().clean()
 
 
 class MultiplePermissionsRequiredMixin(PermissionRequiredMixin):

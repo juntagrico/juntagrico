@@ -3,6 +3,12 @@ from django.db.models import Q
 
 
 class JuntagricoAdminSite(admin.AdminSite):
+    @property
+    def login_form(self):
+        # no login with the password while the account has a passkey
+        from juntagrico.util.auth import JuntagricoAdminAuthenticationForm
+        return JuntagricoAdminAuthenticationForm
+
     def has_permission(self, request):
         # give area coordinators access to admin
         return request.user.is_active and (

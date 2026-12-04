@@ -1,0 +1,22 @@
+{% load i18n %}
+{% load otp_webauthn %}
+{% comment %}
+    Login with a passkey, included in registration/login.html if passkeys are enabled.
+    The script of django-otp-webauthn replaces the placeholder with one of the templates,
+    and offers the passkeys in the email field (autocomplete="webauthn").
+{% endcomment %}
+<div class="form-group row passkey-login">
+    <div class="offset-md-3 col-md-6">
+        <span id="passkey-verification-placeholder"></span>
+        <template id="passkey-verification-available-template">
+            <button type="button" id="passkey-verification-button" class="btn btn-outline-success">
+                <i class="bi bi-key mr-1"></i>{% trans "Mit Passkey anmelden" %}
+            </button>
+            <div id="passkey-verification-status-message" class="mt-2 text-danger" role="alert"></div>
+        </template>
+        <template id="passkey-verification-unavailable-template">
+            <span class="text-muted">{% trans "Dein Browser unterstützt keine Passkeys." %}</span>
+        </template>
+    </div>
+</div>
+{% render_otp_webauthn_auth_scripts username_field_selector="input[name='username']" %}

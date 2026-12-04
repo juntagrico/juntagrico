@@ -200,6 +200,53 @@ For maximum security, you may also limit impersonation to superusers only:
         'REQUIRE_SUPERUSER': True,
     }
 
+.. _intro-security-passkeys:
+
+Passkeys
+^^^^^^^^
+
+Members can log in with a passkey (WebAuthn) instead of their password, e.g. with the fingerprint, face recognition or
+the PIN of their device. A passkey is as secure as a login with two factors and can not be guessed or phished.
+Juntagrico uses `django-otp-webauthn <https://django-otp-webauthn.readthedocs.io/>`_.
+Passkeys are disabled by default. To enable them, install the extra and add to your settings:
+
+.. code-block:: bash
+
+    pip install juntagrico[passkeys]
+
+.. code-block:: python
+
+    INSTALLED_APPS += ['django_otp', 'django_otp_webauthn']
+    # after django.contrib.auth.middleware.AuthenticationMiddleware
+    MIDDLEWARE.insert(MIDDLEWARE.index('django.contrib.auth.middleware.AuthenticationMiddleware') + 1,
+                      'django_otp.middleware.OTPMiddleware')
+    AUTHENTICATION_BACKENDS += ('juntagrico.passkeys.backends.PasskeyBackend',)
+
+    # passkeys are bound to this domain (and its subdomains). Changing it invalidates all passkeys.
+    OTP_WEBAUTHN_RP_ID = 'my.example.org'
+    # shown by browsers and devices when a passkey is added
+    OTP_WEBAUTHN_RP_NAME = 'Example Coop'
+    OTP_WEBAUTHN_ALLOWED_ORIGINS = ['https://my.example.org']
+
+Then run ``python manage.py migrate``.
+
+Members add and delete their passkeys on the page "Passkeys" in their profile (``/my/passkeys``),
+and the start page invites members without a passkey to add one.
+The login page offers the passkeys with a button and in the email field.
+
+As long as an account has a passkey, it can not log in with its password any more, also not in the django admin,
+and it can not reset its password: instead of the reset link, the member gets an email to contact the administration
+(contact ``for_members``). The page after requesting a new password looks the same for all addresses, so it does not
+reveal which accounts have a passkey.
+If the passkeys are lost, an administrator deletes them in the django admin ("WebAuthn credentials"), then the member
+can reset the password and log in with it again.
+Passkeys can not be added or deleted while impersonating, as the passkey of the impersonator would log in to the
+impersonated account.
+
+On a staging instance set ``PASSKEYS = {'replace_password': False}`` (see :ref:`PASSKEYS <reference-settings-passkeys>`):
+passkeys can be used there too, but the password keeps working for testing and debugging.
+Passkeys only work on HTTPS and on ``localhost``, not on IP addresses like ``127.0.0.1``.
+
 Mail Template Locking
 ^^^^^^^^^^^^^^^^^^^^^
 

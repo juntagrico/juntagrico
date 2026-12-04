@@ -79,6 +79,17 @@ USE_TZ = True  # required to pass tests
 
 LOGIN_REDIRECT_URL = "/"
 
+# Passkeys (pip install juntagrico[passkeys])
+INSTALLED_APPS += ['django_otp', 'django_otp_webauthn']  # noqa: F405
+MIDDLEWARE.insert(  # noqa: F405
+    MIDDLEWARE.index('django.contrib.auth.middleware.AuthenticationMiddleware') + 1,  # noqa: F405
+    'django_otp.middleware.OTPMiddleware',
+)
+AUTHENTICATION_BACKENDS += ('juntagrico.passkeys.backends.PasskeyBackend',)  # noqa: F405
+OTP_WEBAUTHN_RP_ID = 'localhost'
+OTP_WEBAUTHN_RP_NAME = 'Juntagrico'
+OTP_WEBAUTHN_ALLOWED_ORIGINS = ['http://localhost:8000']
+
 
 # Impersonate Settings
 

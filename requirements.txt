@@ -1,4 +1,4 @@
--e .
+-e .[passkeys]
 coverage[toml]
 django-coverage-plugin
 faker

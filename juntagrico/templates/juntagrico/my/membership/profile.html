@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% load juntagrico.passkeys %}
 {% load juntagrico.config %}
 {% load crispy_forms_tags %}
 
@@ -124,6 +125,22 @@
                 {% endblock %}
             </div>
         </div>
+    {% endblock %}
+
+    {% block passkeys %}
+        {% passkeys_enabled as b_passkeys_enabled %}
+        {% if b_passkeys_enabled %}
+            <div class="row mb-5 passkeys">
+                <div class="col-md-3">
+                    {% trans "Passkeys" %}
+                </div>
+                <div class="col-md-9">
+                    <a href="{% url 'passkeys' %}" class="btn btn-primary">
+                        {% trans "Passkeys verwalten" %}
+                    </a>
+                </div>
+            </div>
+        {% endif %}
     {% endblock %}
 
     {% block profile %}

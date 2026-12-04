@@ -7,7 +7,8 @@ from juntagrico import views_iso20022 as juntagrico_iso20022
 from juntagrico import views_subscription as juntagrico_subscription
 from juntagrico.config import Config
 from juntagrico.forms import SubscriptionPartContinueForm
-from juntagrico.util.auth import JuntagricoLoginView, JuntagricoPasswordResetForm
+from juntagrico import passkeys
+from juntagrico.util.auth import JuntagricoLoginView, JuntagricoPasswordResetForm, JuntagricoSetPasswordForm
 from juntagrico.views import (
     subscription,
     create_subscription,
@@ -65,7 +66,7 @@ urlpatterns = [
                                                                           form_class=JuntagricoPasswordResetForm,
                                                                           from_email=Config.contacts('technical')), name='password_reset'),
     path('accounts/password_reset/done/', auth_views.PasswordResetDoneView.as_view(template_name='registration/password_reset_done_cust.html'), name='password_reset_done'),
-    path('accounts/reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(template_name='registration/password_reset_confirm_cust.html'), name='password_reset_confirm'),
+    path('accounts/reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(template_name='registration/password_reset_confirm_cust.html', form_class=JuntagricoSetPasswordForm), name='password_reset_confirm'),
     path('accounts/reset/done/', auth_views.PasswordResetCompleteView.as_view(template_name='registration/password_reset_complete_cust.html'), name='password_reset_complete'),
 
     # /home
@@ -284,3 +285,14 @@ urlpatterns = [
     path('my/versions', juntagrico_admin.versions, name='versions')
 
 ]
+
+if passkeys.enabled():
+    from juntagrico.passkeys import views as passkey_views
+
+    urlpatterns += [
+        path('passkeys/', include('juntagrico.passkeys.urls')),
+        path('my/passkeys', passkey_views.passkey_list, name='passkeys'),
+        path('my/passkeys/<int:passkey_id>/delete', passkey_views.passkey_delete, name='passkey-delete'),
+        path('my/passkeys/invitation/dismiss', passkey_views.passkey_invitation_dismiss,
+             name='passkey-invitation-dismiss'),
+    ]
