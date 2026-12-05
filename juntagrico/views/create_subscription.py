@@ -332,8 +332,10 @@ class SummaryView(SignupView, FormView):
         args = super().get_context_data(**kwargs)
         args.update(self.signup_manager.data.copy())
         if Config.enable_shares():
+            # shares are not in the session, if the share step was skipped (SHARES.skip_if_optional)
+            shares = args.get('shares') or {}
             for i, co_member in enumerate(args.get('co_members', [])):
-                co_member['new_shares'] = int(args['shares'].get(f'of_co_member[{i}]', 0) or 0)
+                co_member['new_shares'] = int(shares.get(f'of_co_member[{i}]', 0) or 0)
         args['subscriptions'] = self.signup_manager.subscriptions()
         args['show_extras'] = self.signup_manager.extras_enabled()
         args['extras'] = self.signup_manager.extras()
