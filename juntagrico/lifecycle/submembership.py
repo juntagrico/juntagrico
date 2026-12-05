@@ -63,12 +63,13 @@ def check_sub_membership_consistency_ms(sub_membership):
     join_date = sub_membership.join_date
     leave_date = sub_membership.leave_date
     if join_date is None:
+        # only 1 waiting subscription at a time
         check = Q(join_date__isnull=True)
-    elif leave_date is None:
-        check = Q(join_date__isnull=False, leave_date__isnull=True) | Q(leave_date__gte=join_date)
     else:
-        check = Q(join_date__lte=leave_date, leave_date__gte=leave_date) | \
-            Q(join_date__lte=join_date, leave_date__gte=join_date)
+        # periods overlap, if each starts before the other ends. No leave date: continues
+        check = Q(join_date__isnull=False) & (Q(leave_date__isnull=True) | Q(leave_date__gte=join_date))
+        if leave_date is not None:
+            check &= Q(join_date__lte=leave_date)
     if memberships.filter(check).exists():
         raise ValidationError(
             _('{} kann nur 1 {} gleichzeitig haben.').format(
