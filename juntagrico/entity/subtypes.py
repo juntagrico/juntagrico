@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _, gettext
 from juntagrico.config import Config
 from juntagrico.entity import JuntagricoBaseModel
 from juntagrico.queryset.subtypes import SubscriptionTypeQueryset, ProductSizeQueryset, SubscriptionProductQueryset
+from juntagrico.util import temporal
 
 
 class SubscriptionProduct(JuntagricoBaseModel):
@@ -142,7 +143,21 @@ class SubscriptionType(JuntagricoBaseModel):
 
     @property
     def has_periods(self):
-        return self.periods.count() > 0
+        return self.periods.exists()
+
+    def next_regular_end_date(self, cancellation_date=None):
+        # trial parts have no regular end date
+        if self.trial_days > 0:
+            return None
+        # consider custom billing periods
+        next_regular_ends = [
+            period.next_regular_end_date(cancellation_date)
+            for period in self.periods.all()
+        ]
+        if next_regular_ends:
+            return min(next_regular_ends)
+        # consider regular end of business year
+        return temporal.next_subscription_end_date(cancellation_date)
 
     @property
     def display_name(self):

@@ -287,6 +287,27 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
         sub = Subscription.objects.annotate_required_shares().get(pk=self.sub.pk)
         self.assertEqual(sub.required_shares, 4)
 
+    def testNextEndDateWithBillingPeriod(self):
+        self.sub_type2.periods.create(
+            price=1000,
+            start_day=1,
+            start_month=1,
+            end_day=31,
+            end_month=3,
+            cancel_day=1,
+            cancel_month=2,
+        )
+        sub = self.create_sub_now(self.depot, parts=[self.sub_type2])
+        with self.settings(BUSINESS_YEAR_CANCELATION_MONTH=12):
+            self.assertEqual(
+                sub.next_end_date(datetime.date(2026, 1, 31)),
+                datetime.date(2026, 3, 31),
+            )
+            self.assertEqual(
+                sub.next_end_date(datetime.date(2026, 2, 4)),
+                datetime.date(2027, 3, 31),
+            )
+
 
 class SubscriptionCancellationTests(JuntagricoTestCaseWithShares):
     @classmethod
