@@ -75,7 +75,10 @@ class ManageSubValidationErrorTests(JuntagricoTestCase):
 
     def assertErrorShown(self, response):
         errors = [str(message) for message in get_messages(response.wsgi_request)]
-        self.assertTrue(any('nur 1 Abo gleichzeitig' in error for error in errors), errors)
+        self.assertTrue(any(
+            f'ist noch in Abo {self.sub.id}' in error and 'Austrittsdatum muss vor dem Aktivierungsdatum' in error
+            for error in errors
+        ), errors)
         return errors
 
     def testApplyShowsErrorAndRollsBack(self):
