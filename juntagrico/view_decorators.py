@@ -1,14 +1,17 @@
 import datetime
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.module_loading import import_string
 
 from juntagrico.config import Config
 from juntagrico.entity.subs import SubscriptionPart
 from juntagrico.models import Subscription
-from juntagrico.util import temporal
+from juntagrico.util import return_to_previous_location, temporal
 from juntagrico.util.views_admin import date_from_get
 
 
@@ -42,6 +45,23 @@ def primary_member_of_subscription_of_part(view):
                 return redirect('subscription-landing')
         else:
             return redirect('login')
+    return wrapper
+
+
+def show_validation_errors(view):
+    """
+    Shows a ValidationError of the view as error message on the previous page instead of a server error.
+    The changes of the view are rolled back.
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        try:
+            with transaction.atomic():
+                return view(request, *args, **kwargs)
+        except ValidationError as error:
+            for message in error.messages:
+                messages.error(request, message)
+            return return_to_previous_location(request)
     return wrapper
 
 
