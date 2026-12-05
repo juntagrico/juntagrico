@@ -1,8 +1,9 @@
 import datetime
 
+from django.test import override_settings
 from django.urls import reverse
 
-from . import JuntagricoTestCaseWithShares
+from . import JuntagricoTestCase, JuntagricoTestCaseWithShares
 from ..entity.subs import Subscription
 
 
@@ -366,6 +367,62 @@ class SubAdminTests(JuntagricoTestCaseWithShares):
         # confirm sub is consistent
         sub.save()
 
+    def testReplacingCanceledPartWithNewPart(self):
+        # deactivating an existing part and adding a new part in one save should work
+        today = datetime.date.today()
+        activation_date = today - datetime.timedelta(days=30)
+        cancellation_date = today - datetime.timedelta(days=1)
+        sub = self.create_sub(self.depot, self.sub_type, activation_date)
+        self.member4.join_subscription(sub, True)
+        part = sub.parts.first()
+        data = {
+            'primary_member': str(self.member4.id),
+            'depot': str(self.depot.id),
+            'future_depot': '',
+            'start_date': activation_date.strftime('%d.%m.%Y'),
+            'initial-start_date': activation_date.isoformat(),
+            'activation_date': activation_date.strftime('%d.%m.%Y'),
+            'cancellation_date': '',
+            'end_date': '',
+            'deactivation_date': '',
+            'identifier': '',
+            'notes': '',
+            'subscriptionmembership_set-TOTAL_FORMS': '1',
+            'subscriptionmembership_set-INITIAL_FORMS': '1',
+            'subscriptionmembership_set-0-id': str(sub.subscriptionmembership_set.first().id),
+            'subscriptionmembership_set-0-subscription': str(sub.id),
+            'subscriptionmembership_set-0-member': str(self.member4.id),
+            'subscriptionmembership_set-0-join_date': activation_date.strftime('%d.%m.%Y'),
+            'subscriptionmembership_set-0-leave_date': '',
+            'parts-TOTAL_FORMS': '2',
+            'parts-INITIAL_FORMS': '1',
+            'parts-0-id': str(part.id),
+            'parts-0-subscription': str(sub.id),
+            'parts-0-activation_date': activation_date.strftime('%d.%m.%Y'),
+            'parts-0-cancellation_date': cancellation_date.strftime('%d.%m.%Y'),
+            'parts-0-deactivation_date': cancellation_date.strftime('%d.%m.%Y'),
+            'parts-0-type': str(self.sub_type.id),
+            'parts-1-id': '',
+            'parts-1-subscription': str(sub.id),
+            'parts-1-activation_date': today.strftime('%d.%m.%Y'),
+            'parts-1-cancellation_date': '',
+            'parts-1-deactivation_date': '',
+            'parts-1-type': str(self.sub_type3.id),
+            'extra_subscription_set-TOTAL_FORMS': '0',
+            'extra_subscription_set-INITIAL_FORMS': '0',
+            'surcharges-TOTAL_FORMS': '0',
+            'surcharges-INITIAL_FORMS': '0',
+            'absences-TOTAL_FORMS': '0',
+            'absences-INITIAL_FORMS': '0',
+        }
+        self.assertPost(reverse('admin:juntagrico_subscription_change', args=[sub.id]),
+                        data=data, member=self.admin, code=302)
+
+        sub.refresh_from_db()
+        self.assertEqual(sub.deactivation_date, None)
+        part.refresh_from_db()
+        self.assertEqual(part.deactivation_date, cancellation_date)
+
     def testControlledSubReactivationByNewPart(self):
         sub = self.deactivated_sub
         data = {
@@ -414,3 +471,40 @@ class SubAdminTests(JuntagricoTestCaseWithShares):
         self.assertTrue(sub.active)
         # confirm sub is consistent
         sub.save()
+
+
+@override_settings(ENABLE_SHARES=False)
+class SubAdminValidationErrorTests(JuntagricoTestCase):
+    """Checks that run while saving are validated before, the admin shows them as form errors"""
+
+    @staticmethod
+    def change_form_data(response):
+        """POST data of the change form with its current values"""
+        data = {}
+        forms = [response.context['adminform'].form]
+        for inline in response.context['inline_admin_formsets']:
+            management_form = inline.formset.management_form
+            for name, field in management_form.fields.items():
+                data[management_form.add_prefix(name)] = management_form.initial.get(name, field.initial)
+            forms += inline.formset.forms
+        for form in forms:
+            for name, field in form.fields.items():
+                value = form.initial.get(name, field.initial)
+                data[form.add_prefix(name)] = '' if value is None else getattr(value, 'pk', value)
+        return data
+
+    def testActivationShowsError(self):
+        # member3 is still in the active self.sub: sub2 can not be activated
+        self.member3.join_subscription(self.sub2)
+        url = reverse('admin:juntagrico_subscription_change', args=[self.sub2.pk])
+        data = self.change_form_data(self.assertGet(url, member=self.admin))
+        data['activation_date'] = datetime.date.today().isoformat()
+        response = self.assertPost(url, data, member=self.admin)
+        # shown as form error, with the entered values
+        form = response.context['adminform'].form
+        error = str(form.non_field_errors())
+        self.assertIn(f'Abo {self.sub.id}', error)
+        self.assertIn('Austrittsdatum muss vor dem Aktivierungsdatum', error)
+        self.assertEqual(form['activation_date'].value(), data['activation_date'])
+        self.sub2.refresh_from_db()
+        self.assertIsNone(self.sub2.activation_date)

@@ -66,43 +66,109 @@ Staff status and superuser status
 In addition to the permissions a user can be granted staff status ("Mitarbeiter-Status") and superuser status ("Administrator-Status").
 These have the following effects:
 
-- staff status: Allows the user to login to the django admin page ("Datenverwaltung"), to see which version of juntagrico is installed and to contact any member via email.
+- staff status: Grants access to the django admin page ("Datenverwaltung"), the configuration page and the version page.
 - superuser status: Grants the user all permissions, except the notification permissions, which need to be granted specifically.
+
+.. hint::
+    Make sure to restrict who can impersonate other users. By default all staff members can impersonate, which may allow them to escalate their permissions. See :ref:`Impersonation <intro-deployment-optional-impersonation>`.
+
 
 Dependent permissions
 ---------------------
-In order to be able to edit some types of entities not only the ``change`` permission of this entity type has to be granted to a member but also
-some dependent permissions.
+Some entities have related objects that can only be seen or modified, if the respective permissions for the
+related entity is also granted. Those related entities are listed below.
+
+E.g. The location of a job type can only be changed, if at least view permissions for locations are also granted.
 
 Subscription
 ^^^^^^^^^^^^
-Also requires change permissions for subscription parts and subscription membership.
-And view permission for members.
 
-Jobs
-^^^^
-Also requires change permission for assignments and job extras.
-And view permission for job types and members.
+- Depots
+- Subscription membership
+- Subscription parts
+
+Recurring Jobs
+^^^^^^^^^^^^^^
+
+- Job Types
+- Assignments
+- Contacts
+- ``juntagrico.can_edit_past_jobs`` is required to edit jobs that are in the past.
+
+One-time Jobs
+^^^^^^^^^^^^^
+
+- Activity areas
+- Locations
+- Assignments
+- Contacts
+- Job extras
+- ``juntagrico.can_edit_past_jobs`` is required to edit jobs that are in the past.
 
 Job Types
 ^^^^^^^^^
-Also require at least view permission for locations.
 
-Depot
-^^^^^
-Also require at least view permission for locations.
+- Activity areas
+- Locations
+- Contacts
+- Job extras
 
 Deliveries
 ^^^^^^^^^^
-Also requires change permission for deliver item.
+
+- Subscription bundles
+- Delivery items
+
+Depot
+^^^^^
+
+- Locations
+- Depot subscription type conditions
+- Contacts
+- Depot coordinators
+
+Subscription Types
+^^^^^^^^^^^^^^^^^^
+
+- Subscription bundles
+- Depot subscription type conditions
+
+Subscription Bundles
+^^^^^^^^^^^^^^^^^^^^
+
+- Subscription categories
+- Subscription types
+- Product sizes
+
+Subscription Products
+^^^^^^^^^^^^^^^^^^^^^
+
+- Product sizes
+
+Billing Periods
+^^^^^^^^^^^^^^^
+
+- Subscription types
+
+Members
+^^^^^^^
+
+- Subscription memberships
 
 Shares
 ^^^^^^
-Also require at least view permission for members.
+
+- Members
+
+Activity Areas
+^^^^^^^^^^^^^^
+
+- Area coordinators
+- Contacts
 
 
-Area and Depot Admins
----------------------
+Area and Depot Coordinators
+---------------------------
 Depot Coordinators
 ^^^^^^^^^^^^^^^^^^
 
@@ -319,11 +385,15 @@ Email Permissions
 -----------------
 These permissions are related to sending emails.
 
+juntagrico.can_load_templates
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Person can display and load email templates in the email form.
+
 juntagrico.can_send_mails
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 Person can in general send emails to anyone.
 
-If you want to give limited access to send emails, use the area admin or depot admin features.
+If you want to give limited access to send emails, use the area or depot coordinator features.
 
 Search Hints:
     * German: Emails versenden
