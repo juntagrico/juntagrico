@@ -446,7 +446,9 @@ class SubAdminValidationErrorTests(JuntagricoTestCase):
         response = self.assertPost(url, data, member=self.admin)
         # shown as form error, with the entered values
         form = response.context['adminform'].form
-        self.assertIn('nur 1 Abo gleichzeitig', str(form.non_field_errors()))
+        error = str(form.non_field_errors())
+        self.assertIn(f'Abo {self.sub.id}', error)
+        self.assertIn('Austrittsdatum muss vor dem Aktivierungsdatum', error)
         self.assertEqual(form['activation_date'].value(), data['activation_date'])
         self.sub2.refresh_from_db()
         self.assertIsNone(self.sub2.activation_date)

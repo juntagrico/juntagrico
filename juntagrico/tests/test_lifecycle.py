@@ -48,12 +48,13 @@ class SubActivationMembersTests(JuntagricoTestCase):
     They must have left their other subscriptions before, which may continue with other members.
     """
 
-    def setUp(self):
-        super().setUp()
-        self.activation_date = datetime.date.today() + datetime.timedelta(days=30)
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.activation_date = datetime.date.today() + datetime.timedelta(days=30)
         # member3 is co-member of the active self.sub, that continues with self.member
-        self.member3.join_subscription(self.sub2)
-        self.old_membership = SubscriptionMembership.objects.get(member=self.member3, subscription=self.sub)
+        cls.member3.join_subscription(cls.sub2)
+        cls.old_membership = SubscriptionMembership.objects.get(member=cls.member3, subscription=cls.sub)
 
     def leave_old_subscription(self, leave_date):
         self.old_membership.leave_date = leave_date

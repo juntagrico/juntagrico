@@ -109,21 +109,6 @@ def check_sub_consistency(instance):
     check_sub_activation(instance)
 
 
-def check_sub_members_free(instance, activation_date):
-    # TODO: allow partial activation (with only some members)
-    for member in instance.current_members:
-        current_sub = member.subscription_current is not None
-        sub_deactivated = current_sub and member.subscription_current.deactivation_date is not None
-        dates_do_not_overlap = current_sub and sub_deactivated and member.subscription_current.deactivation_date <= activation_date
-        if (current_sub and not sub_deactivated) or (current_sub and sub_deactivated and not dates_do_not_overlap):
-            raise ValidationError(
-                _('Ein:e Bezüger:in hat noch 1 aktive/n/s {subscription}').format(
-                    subscription=Config.vocabulary('subscription')
-                ),
-                code='invalid'
-            )
-
-
 def check_sub_activation(instance):
     """
     Validates the activation before saving, with the checks that run while saving it:
@@ -131,7 +116,7 @@ def check_sub_activation(instance):
     """
     if not instance.pk or instance._old['activation_date'] is not None or instance.activation_date is None:
         return
-    check_sub_members_free(instance, instance.activation_date)
+    check_members_can_join(instance, instance.activation_date)
     for sub_membership in instance.subscriptionmembership_set.all():
         sub_membership.join_date = instance.activation_date
         check_sub_membership_consistency_ms(sub_membership)
