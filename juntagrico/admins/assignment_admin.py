@@ -1,4 +1,4 @@
-from juntagrico.admins import BaseAdmin, AreaCoordinatorMixin, can_see_all
+from juntagrico.admins import BaseAdmin, AreaCoordinatorMixin
 from juntagrico.entity.jobs import Job
 
 
@@ -29,7 +29,6 @@ class AssignmentAdmin(AreaCoordinatorMixin, BaseAdmin):
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # used for form validation
         if db_field.name == 'job':
-            user = request.user
-            if not can_see_all(user, 'job'):
-                kwargs["queryset"] = get_allowed_jobs(user.member)
+            if not self.has_full_change_permission(request):
+                kwargs["queryset"] = get_allowed_jobs(request.user.member)
         return super().formfield_for_foreignkey(db_field, request, **kwargs)

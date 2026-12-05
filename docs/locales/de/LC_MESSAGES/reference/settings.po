@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: juntagrico \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-24 12:48+0200\n"
+"POT-Creation-Date: 2026-09-24 15:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de_CH\n"
@@ -1027,10 +1027,6 @@ msgstr "UNLOCK_MAILTEMPLATES"
 #: ../../reference/settings.rst:931 0fdd66dcea9d4b53b1261083a32c06e5
 msgid "By default, mail templates are locked in the admin interface to prevent potential security issues with code injection. Set this to ``True`` to allow adding new templates and editing existing ones."
 msgstr "Standardweise sind E-Mail-Vorlagen in der Admin-Oberfläche gesperrt, um potenzielle Sicherheitsprobleme durch Code-Injection zu verhindern. Setze dies auf ``True``, um das Hinzufügen neuer Vorlagen und das Bearbeiten bestehender Vorlagen zu erlauben."
-
-#: ../../reference/settings.rst:935 974c455d5a0a4e20aa32eed9f79d6e70
-msgid "Type: Boolean"
-msgstr "Typ: Boolean"
 
 #: ../../reference/settings.rst:945 fb6b7913ef314c59863ea911a8cf3773
 msgid "ALWAYS_ALLOWED_URLNAMES"

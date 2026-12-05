@@ -163,8 +163,8 @@ class DepotCoordinator(JuntagricoBaseModel):
     sort_order = models.PositiveIntegerField(_('Reihenfolge'), default=0, blank=False, null=False)
 
     class Meta:
-        verbose_name = _('Koordinator')
-        verbose_name_plural = _('Koordinatoren')
+        verbose_name = format_lazy(_('Koordinator ({})'), Config.vocabulary('depot'))
+        verbose_name_plural = format_lazy(_('Koordinatoren ({})'), Config.vocabulary('depot'))
         ordering = ['sort_order']
         constraints = [
             models.UniqueConstraint(fields=['depot', 'member'], name='unique_depot_member'),
