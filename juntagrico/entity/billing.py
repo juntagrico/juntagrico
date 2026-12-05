@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -52,6 +54,15 @@ class BillingPeriod(JuntagricoBaseModel):
     def get_actual_cancel(self):
         return calculate_next_offset(
             self.cancel_day, self.cancel_month, self.get_actual_start()
+        )
+    
+    def next_regular_end_date(self, cancellation_date=None):
+        cancellation_date = cancellation_date or datetime.date.today()
+        next_regular_cancellation_date = calculate_next_offset(
+            self.cancel_day, self.cancel_month, cancellation_date
+        )
+        return calculate_next_offset(
+            self.end_day, self.end_month, next_regular_cancellation_date
         )
 
     def __str__(self):
