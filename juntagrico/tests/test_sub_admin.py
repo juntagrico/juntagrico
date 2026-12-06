@@ -508,3 +508,22 @@ class SubAdminValidationErrorTests(JuntagricoTestCase):
         self.assertEqual(form['activation_date'].value(), data['activation_date'])
         self.sub2.refresh_from_db()
         self.assertIsNone(self.sub2.activation_date)
+
+    def testActivationAfterMemberLeavesContinuingSubscription(self):
+        self.member3.join_subscription(self.sub2)
+        activation_date = datetime.date.today() + datetime.timedelta(days=30)
+        old_membership = self.sub.subscriptionmembership_set.get(member=self.member3)
+        old_membership.leave_date = activation_date - datetime.timedelta(days=1)
+        old_membership.save()
+
+        url = reverse('admin:juntagrico_subscription_change', args=[self.sub2.pk])
+        data = self.change_form_data(self.assertGet(url, member=self.admin))
+        data['activation_date'] = activation_date.isoformat()
+        self.assertPost(url, data, member=self.admin, code=302)
+
+        self.sub2.refresh_from_db()
+        self.assertEqual(self.sub2.activation_date, activation_date)
+        new_membership = self.sub2.subscriptionmembership_set.get(member=self.member3)
+        self.assertEqual(new_membership.join_date, activation_date)
+        self.sub.refresh_from_db()
+        self.assertIsNone(self.sub.deactivation_date)
