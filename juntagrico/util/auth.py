@@ -40,6 +40,23 @@ class AuthenticateWithEmail(ModelBackend):
             raise PermissionDenied from exp
 
 
+LOGIN_ERROR_ATTRIBUTE = '_juntagrico_login_error'
+
+
+def set_login_error(request, message):
+    """
+    Lets an authentication backend explain to the member why it refused the login,
+    e.g. "Melde dich mit deinem Passkey an" instead of "Sorry, das ist kein gültiges Login".
+    The login page shows the message instead of the generic error.
+
+    Only call this after the credentials were verified,
+    otherwise the message reveals information about the account to anybody.
+    The message may contain HTML: escape any user input.
+    """
+    if request is not None:
+        setattr(request, LOGIN_ERROR_ATTRIBUTE, message)
+
+
 class JuntagricoAuthenticationForm(AuthenticationForm):
     error_messages = {
         'invalid_login': gettext_lazy('Sorry, das ist kein gültiges Login'),
@@ -52,6 +69,12 @@ class JuntagricoAuthenticationForm(AuthenticationForm):
             'der E-Mail, die wir gerade verschickt haben (schaue auch im Spam-Ordner nach).'
         ),
     }
+
+    def get_invalid_login_error(self):
+        message = getattr(self.request, LOGIN_ERROR_ATTRIBUTE, None)
+        if message:
+            return ValidationError(message, code='login_refused')
+        return super().get_invalid_login_error()
 
     def confirm_login_allowed(self, user):
         if user.member.inactive:
