@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from polymorphic.admin import PolymorphicInlineSupportMixin
 
-from juntagrico.admins import RichTextAdmin, AreaCoordinatorMixin, can_see_all
+from juntagrico.admins import RichTextAdmin, AreaCoordinatorMixin
 from juntagrico.admins.admin_decorators import single_element_action
 from juntagrico.admins.filters import FutureDateTimeFilter
 from juntagrico.admins.forms.job_copy_form import JobMassCopyForm, JobMassCopyToFutureForm, \
@@ -202,10 +202,9 @@ class JobAdmin(PolymorphicInlineSupportMixin, JobCopy, OnlyFutureJobMixin, AreaC
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # used for form validation
         if db_field.name == 'type':
-            user = request.user
-            if not can_see_all(user, 'jobtype'):
+            if not self.has_full_change_permission(request):
                 kwargs["queryset"] = JobType.objects.filter(
-                    activityarea__coordinator_access__member__user=user,
+                    activityarea__coordinator_access__member__user=request.user,
                     activityarea__coordinator_access__can_modify_jobs=True
                 )
         return super().formfield_for_foreignkey(db_field, request, **kwargs)

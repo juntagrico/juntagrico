@@ -460,6 +460,21 @@ class SignupStepSettingsTests(CreateSubscriptionTestCase):
         self.assertContains(response, 'Nicht erforderlich')
 
     @tag('shares')
+    @override_settings(SHARES={'skip_if_optional': True}, REQUIRED_SHARES=0, MEMBERSHIP={'required_shares': 0})
+    def testSummaryWithCoMemberWhenSharesSkipped(self):
+        """Summary page should show co-members when the share step was skipped"""
+        co_member = self.newMemberData('co-member@example.com')
+        self.prepareSession(subscription_count=0, co_members=[co_member], co_members_done=True, membership=True)
+        session = self.client.session
+        del session['signup']['shares']  # skipped share step never sets the key
+        session.save()
+        response = self.client.get(reverse('cs-co-members') + '?next=1')
+        self.assertRedirects(response, reverse('cs-summary'))
+        response = self.client.get(reverse('cs-summary'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['co_members'][0]['new_shares'], 0)
+
+    @tag('shares')
     def testSummaryShowsSharesNotSkipped(self):
         """Summary page should show shares when share step was completed"""
         self.prepareSession(co_members_done=True, membership=True, shares={'of_member': 2})

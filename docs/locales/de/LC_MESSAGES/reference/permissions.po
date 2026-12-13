@@ -8,13 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: juntagrico \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-24 13:57+0200\n"
+"POT-Creation-Date: 2026-09-24 15:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de_CH\n"
 "Language-Team: de_CH <LL@li.org>\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"MIME-Version: 1.0\n
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
@@ -100,51 +100,87 @@ msgstr "Mitarbeiter-Status und Superuser-Status"
 msgid "In addition to the permissions a user can be granted staff status (\"Mitarbeiter-Status\") and superuser status (\"Administrator-Status\"). These have the following effects:"
 msgstr "Zusätzlich zu den Berechtigungen kann einem Benutzer Mitarbeiter-Status (\"Mitarbeiter-Status\") und Superuser-Status (\"Administrator-Status\") gewährt werden. Diese haben folgende Auswirkungen:"
 
-msgid "staff status: Allows the user to login to the django admin page (\"Datenverwaltung\"), to see which version of juntagrico is installed and to contact any member via email."
-msgstr "Mitarbeiter-Status: Ermöglicht dem Benutzer, sich auf der Django-Admin-Seite (\"Datenverwaltung\") anzumelden, zu sehen, welche Version von Juntagrico installiert ist und jedes Mitglied per E-Mail zu kontaktieren."
+#: ../../reference/permissions.rst:69 c2bd2ffa717349a294110cdd953c37df
+msgid ""
+"staff status: Allows the user to login to the django admin page "
+"(\"Datenverwaltung\"), to see which version of juntagrico is installed "
+"and to contact any member via email."
+msgstr ""
+"Mitarbeiter-Status: Ermöglicht dem Benutzer, sich auf der Django-Admin-"
+"Seite (\"Datenverwaltung\") anzumelden, zu sehen, welche Version von "
+"Juntagrico installiert ist und jedes Mitglied per E-Mail zu kontaktieren."
 
 msgid "superuser status: Grants the user all permissions, except the notification permissions, which need to be granted specifically."
 msgstr "Superuser-Status: Gewährt dem Benutzer alle Berechtigungen, ausgenommen die Benachrichtigungs-Berechtigungen, die speziell gewährt werden müssen."
 
+#: ../../reference/permissions.rst:73 a1a5eff1b23a4ea687a2752c3936ffc3
 msgid "Dependent permissions"
 msgstr "Abhängige Berechtigungen"
 
-msgid "In order to be able to edit some types of entities not only the ``change`` permission of this entity type has to be granted to a member but also some dependent permissions."
-msgstr "Um bestimmte Entitätsarten bearbeiten zu können, muss nicht nur die ``change``-Berechtigung für diesen Entitätstyp einem Mitglied gewährt werden, sondern auch einige abhängige Berechtigungen."
+#: ../../reference/permissions.rst:74 208d0f8a19fd4fce87e49fa270792a95
+msgid ""
+"In order to be able to edit some types of entities not only the "
+"``change`` permission of this entity type has to be granted to a member "
+"but also some dependent permissions."
+msgstr ""
+"Um bestimmte Entitätsarten bearbeiten zu können, muss nicht nur die "
+"``change``-Berechtigung für diesen Entitätstyp einem Mitglied gewährt "
+"werden, sondern auch einige abhängige Berechtigungen."
 
+#: ../../reference/permissions.rst:78 602e0f1907de4a2587838723ae7ea159
 msgid "Subscription"
 msgstr "Abonnement"
 
-msgid "Also requires change permissions for subscription parts and subscription membership. And view permission for members."
-msgstr "Erfordert zudem Änderungsberechtigungen für Abonnement-Teile und Abonnement-Mitgliedschaft. Und Anzeigeberechtigung für Mitglieder."
+#: ../../reference/permissions.rst:79 90ba4d112eae4303a885c3ce5d6f24a7
+msgid ""
+"Also requires change permissions for subscription parts and subscription "
+"membership. And view permission for members."
+msgstr ""
+"Erfordert zudem Änderungsberechtigungen für Abonnement-Teile und "
+"Abonnement-Mitgliedschaft. Und Anzeigeberechtigung für Mitglieder."
 
+#: ../../reference/permissions.rst:83 88ea3b7914f64b02a31ae083b08e8d8e
 msgid "Jobs"
 msgstr "Jobs"
 
-msgid "Also requires change permission for assignments and job extras. And view permission for job types and members."
-msgstr "Erfordert zudem Änderungsberechtigung für Einsätze und Job-Zusätze. Und Anzeigeberechtigung für Job-Typen und Mitglieder."
+#: ../../reference/permissions.rst:84 871d0d54a04c468a850a29aa4762cc84
+msgid ""
+"Also requires change permission for assignments and job extras. And view "
+"permission for job types and members."
+msgstr ""
+"Erfordert zudem Änderungsberechtigung für Einsätze und Job-Zusätze. Und "
+"Anzeigeberechtigung für Job-Typen und Mitglieder."
 
+#: ../../reference/permissions.rst:88 8409cebab8dc4656a7e3f3a92da5feef
 msgid "Job Types"
 msgstr "Job-Typen"
 
+#: ../../reference/permissions.rst:89 ../../reference/permissions.rst:93
+#: 63bdddfe45fd440f9223d8bed9277657 9defaf17cf7c484db890b852d32cf88b
 msgid "Also require at least view permission for locations."
 msgstr "Erfordert zudem mindestens Anzeigeberechtigung für Orte."
 
+#: ../../reference/permissions.rst:92 0d3818dad3cf4b8ca1e460c3013258d4
 msgid "Depot"
 msgstr "Depot"
 
+#: ../../reference/permissions.rst:96 79f6ce7829e345118fa84d808c709fb9
 msgid "Deliveries"
 msgstr "Lieferungen"
 
+#: ../../reference/permissions.rst:97 f285f21b9bcd4011b3a2469d6c64eb4e
 msgid "Also requires change permission for deliver item."
 msgstr "Erfordert zudem Änderungsberechtigung für Lieferartikel."
 
+#: ../../reference/permissions.rst:100 94c47af3504c4b07abe8e6a60c32532b
 msgid "Shares"
 msgstr "Anteilscheine"
 
+#: ../../reference/permissions.rst:101 cd7ed5ac60a64d7e837b1a2233c42b0e
 msgid "Also require at least view permission for members."
 msgstr "Erfordert zudem mindestens Anzeigeberechtigung für Mitglieder."
 
+#: ../../reference/permissions.rst:105 5754725c460a48eda9b70d181776d4a7
 msgid "Area and Depot Admins"
 msgstr "Bereichs- und Depot-Admins"
 
@@ -364,14 +400,22 @@ msgstr "E-Mail-Berechtigungen"
 msgid "These permissions are related to sending emails."
 msgstr "Diese Berechtigungen beziehen sich auf das Senden von E-Mails."
 
+#: ../../reference/permissions.rst:300 ../../reference/permissions.rst:313
+#: ../../reference/permissions.rst:323 2c8bd66802c64121937699fb407adcb3
+#: f724f588b28947a8a6127b396aede468 f8d2f5272745470c93e9e4fad1639f14
 msgid "juntagrico.can_send_mails"
 msgstr "juntagrico.can_send_mails"
 
 msgid "Person can in general send emails to anyone."
 msgstr "Person kann allgemein E-Mails an beliebige Personen senden."
 
-msgid "If you want to give limited access to send emails, use the area admin or depot admin features."
-msgstr "Wenn du begrenzten Zugriff zum Senden von E-Mails geben möchtest, verwende die Bereichs-Admin- oder Depot-Admin-Funktionen."
+#: ../../reference/permissions.rst:303 7c156dba6d904dd888f0dfe3b9f322fb
+msgid ""
+"If you want to give limited access to send emails, use the area admin or "
+"depot admin features."
+msgstr ""
+"Wenn du begrenzten Zugriff zum Senden von E-Mails geben möchtest, "
+"verwende die Bereichs-Admin- oder Depot-Admin-Funktionen."
 
 msgid "German: Emails versenden"
 msgstr "Deutsch: E-Mails versenden"

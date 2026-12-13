@@ -14,6 +14,7 @@ from juntagrico.entity import notifiable, JuntagricoBaseModel, SimpleStateModel
 from juntagrico.entity.billing import Billable
 from juntagrico.entity.depot import Depot
 from juntagrico.entity.share import Share
+from juntagrico.entity.subtypes import SubscriptionType
 from juntagrico.lifecycle.sub import check_sub_consistency, check_sub_reactivation
 from juntagrico.lifecycle.subpart import check_sub_part_consistency
 from juntagrico.mailer import adminnotification
@@ -249,10 +250,32 @@ class Subscription(Billable, SimpleStateModel):
     def next_size_change_date():
         return temporal.start_of_next_business_year()
 
-    def next_end_date(self):
-        if not self.parts.non_trial().exists() and self.parts.is_trial().exists():
-            return max(trial.end_of_trial_date for trial in self.parts.is_trial())
-        return temporal.end_of_business_year()
+    def next_end_date(self, cancellation_date=None):
+        cancellation_date = cancellation_date or datetime.date.today()
+        relevant_parts = self.parts.not_canceled()
+        next_regular_ends = [
+            # consider trial end dates
+            trial.end_of_trial_date
+            for trial in relevant_parts.filter(
+                activation_date__isnull=False
+            ).is_trial()
+        ] + [
+            # consider custom billing periods
+            type.next_regular_end_date(cancellation_date)
+            for type in SubscriptionType.objects.filter(
+                subscription_parts__in=relevant_parts.non_trial(),
+                periods__isnull=False,
+            ).distinct()
+        ]
+        # consider "regular" parts
+        if relevant_parts.non_trial().filter(type__periods=None).exists():
+            next_regular_ends.append(
+                temporal.next_subscription_end_date(cancellation_date)
+            )
+        # only 1 end_date can be stored in subscription. Use the maximum.
+        if next_regular_ends:
+            return max(next_regular_ends)
+        return None
 
     def activate_future_depot(self):
         if self.future_depot is not None:

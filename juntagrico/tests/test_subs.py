@@ -233,6 +233,36 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
         self.assertGreater(lines[str(self.bundle)]['now'], 0)
         self.assertEqual(lines[str(self.unused_bundle)]['now'], 0)
 
+    def testFutureReadPermission(self):
+        # read permissions are enough to see the future view
+        for codename in ('view_subscription', 'can_filter_subscriptions', 'change_subscription'):
+            with self.subTest(codename=codename):
+                self.member2.user.user_permissions.set([
+                    Permission.objects.get(codename=codename, content_type__app_label='juntagrico')
+                ])
+                self.assertGet(reverse('future'), member=self.member2)
+        # menu links to the view, but not to the views that require more permissions
+        self.member2.user.user_permissions.set([Permission.objects.get(codename='can_filter_subscriptions')])
+        response = self.assertGet(reverse('future'), member=self.member2)
+        self.assertContains(response, f'href="{reverse("future")}"')
+        self.assertNotContains(response, f'href="{reverse("manage-sub-pending")}"')
+        self.assertGet(reverse('manage-sub-pending'), member=self.member2, code=403)
+        # unrelated permissions are not enough
+        self.member2.user.user_permissions.set([Permission.objects.get(codename='can_filter_members')])
+        self.assertGet(reverse('future'), member=self.member2, code=302)
+        # counts must match the per subscription calculation
+        lines = {line['name']: line for line in response.context['subscription_lines']}
+        for bundle in (self.bundle, self.unused_bundle):
+            self.assertEqual(lines[str(bundle)]['now'], sum(
+                sub.subscription_amount(bundle) for sub in Subscription.objects.active()
+            ))
+            self.assertEqual(lines[str(bundle)]['future'], sum(
+                sub.subscription_amount_future(bundle)
+                for sub in Subscription.objects.filter(cancellation_date=None, deactivation_date=None)
+            ))
+        self.assertGreater(lines[str(self.bundle)]['now'], 0)
+        self.assertEqual(lines[str(self.unused_bundle)]['now'], 0)
+
     def testPrimaryMember(self):
         self.assertGet(reverse('sub-cancel', args=[self.sub.pk]), member=self.member3, code=302)
 
@@ -256,6 +286,27 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
         SubscriptionPart.objects.create(subscription=self.sub, type=self.sub_type2)
         sub = Subscription.objects.annotate_required_shares().get(pk=self.sub.pk)
         self.assertEqual(sub.required_shares, 4)
+
+    def testNextEndDateWithBillingPeriod(self):
+        self.sub_type2.periods.create(
+            price=1000,
+            start_day=1,
+            start_month=1,
+            end_day=31,
+            end_month=3,
+            cancel_day=1,
+            cancel_month=2,
+        )
+        sub = self.create_sub_now(self.depot, parts=[self.sub_type2])
+        with self.settings(BUSINESS_YEAR_CANCELATION_MONTH=12):
+            self.assertEqual(
+                sub.next_end_date(datetime.date(2026, 1, 31)),
+                datetime.date(2026, 3, 31),
+            )
+            self.assertEqual(
+                sub.next_end_date(datetime.date(2026, 2, 4)),
+                datetime.date(2027, 3, 31),
+            )
 
 
 class SubscriptionCancellationTests(JuntagricoTestCaseWithShares):

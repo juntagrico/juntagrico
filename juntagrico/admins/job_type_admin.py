@@ -4,7 +4,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from polymorphic.admin import PolymorphicInlineSupportMixin
 
-from juntagrico.admins import RichTextAdmin, OverrideFieldQuerySetMixin, AreaCoordinatorMixin, can_see_all
+from juntagrico.admins import RichTextAdmin, OverrideFieldQuerySetMixin, AreaCoordinatorMixin
 from juntagrico.admins.inlines.contact_inline import ContactInlineForJob
 from juntagrico.admins.inlines.job_extra_inline import JobExtraInlineForJobType
 from juntagrico.entity.jobs import ActivityArea
@@ -20,10 +20,9 @@ class JobTypeBaseAdmin(AreaCoordinatorMixin):
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # used for form validation
         if db_field.name == 'activityarea':
-            user = request.user
-            if not can_see_all(user, 'activityarea'):
+            if not self.has_full_change_permission(request):
                 kwargs["queryset"] = ActivityArea.objects.filter(
-                    coordinator_access__member__user=user,
+                    coordinator_access__member__user=request.user,
                     coordinator_access__can_modify_jobs=True
                 )
         return super().formfield_for_foreignkey(db_field, request, **kwargs)

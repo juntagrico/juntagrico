@@ -4,6 +4,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils.html import urlize
 from django.utils.safestring import mark_safe
+from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
 from juntagrico.config import Config
@@ -104,8 +105,8 @@ class MemberContact(Contact):
         return MemberContact(member=self.member, display=self.display)
 
     class Meta:
-        verbose_name = Config.vocabulary('member')
-        verbose_name_plural = Config.vocabulary('member_pl')
+        verbose_name = format_lazy(_('Kontakt:{}'), Config.vocabulary('member'))
+        verbose_name_plural = format_lazy(_('Kontakt:{}'), Config.vocabulary('member_pl'))
 
 
 class EmailContact(Contact):
@@ -121,8 +122,8 @@ class EmailContact(Contact):
         return EmailContact(email=self.email)
 
     class Meta:
-        verbose_name = _('E-Mail-Adresse')
-        verbose_name_plural = _('E-Mail-Adresse')
+        verbose_name = _('Kontakt:E-Mail-Adresse')
+        verbose_name_plural = _('Kontakt:E-Mail-Adressen')
 
 
 class PhoneContact(Contact):
@@ -138,8 +139,8 @@ class PhoneContact(Contact):
         return PhoneContact(phone=self.phone)
 
     class Meta:
-        verbose_name = _('Telefonnummer')
-        verbose_name_plural = _('Telefonnummer')
+        verbose_name = _('Kontakt:Telefonnummer')
+        verbose_name_plural = _('Kontakt:Telefonnummern')
 
 
 class TextContact(Contact):
@@ -155,5 +156,5 @@ class TextContact(Contact):
         return TextContact(text=self.text)
 
     class Meta:
-        verbose_name = _('Freier Kontaktbeschrieb')
-        verbose_name_plural = _('Freie Kontaktbeschriebe')
+        verbose_name = _('Kontakt:Freitext')
+        verbose_name_plural = _('Kontakt:Freitexte')

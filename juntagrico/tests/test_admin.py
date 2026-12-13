@@ -1,3 +1,4 @@
+from django.contrib.auth.models import Permission
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -194,12 +195,39 @@ class AdminTests(JuntagricoTestCaseWithShares):
         self.assertGet(reverse('admin:juntagrico_activityarea_change', args=(self.area.pk,)), member=self.area_admin)
         self.assertGet(reverse('admin:juntagrico_activityarea_change', args=(self.area.pk,)), member=self.area_admin_modifier)
 
+    def testAreaAdminReadonlyFieldsForViewOnlyUser(self):
+        self.area_admin.user.user_permissions.add(
+            Permission.objects.get(codename='view_activityarea')
+        )
+        response = self.assertGet(
+            reverse('admin:juntagrico_activityarea_change', args=(self.area.pk,)), member=self.area_admin
+        )
+        readonly_fields = response.context['adminform'].readonly_fields
+
+        self.assertIn('name', readonly_fields)
+        self.assertNotIn('description', readonly_fields)
+        self.assertFalse(getattr(self.area, 'getting_readonly_fields', False))
+
     def testDepotAdmin(self):
         self.assertGet(reverse('admin:juntagrico_depot_changelist'), member=self.admin)
         self.assertGet(reverse('admin:juntagrico_depot_change', args=(self.depot.pk,)), member=self.admin)
         self.assertGet(reverse('admin:juntagrico_depot_changelist'), member=self.depot_coordinator)
         self.assertGet(reverse('admin:juntagrico_depot_change', args=(self.depot.pk,)), member=self.depot_coordinator)
         self.assertGet(reverse('admin:juntagrico_depot_changelist'), member=self.admin, data={'q': 'test'})
+
+    def testDepotAdminReadonlyFieldsForViewOnlyUser(self):
+        self.depot_coordinator.user.user_permissions.add(
+            Permission.objects.get(codename='view_depot')
+        )
+        response = self.assertGet(
+            reverse('admin:juntagrico_depot_change', args=(self.depot.pk,)), member=self.depot_coordinator
+        )
+        readonly_fields = response.context['adminform'].readonly_fields
+
+        self.assertIn('name', readonly_fields)
+        self.assertNotIn('description', readonly_fields)
+        self.assertNotIn('access_information', readonly_fields)
+        self.assertFalse(getattr(self.depot, 'getting_readonly_fields', False))
 
     def testAssignmentAdmin(self):
         self.assertGet(reverse('admin:juntagrico_assignment_change', args=(self.assignment.pk,)), member=self.admin)

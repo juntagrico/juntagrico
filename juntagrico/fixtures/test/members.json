@@ -278,38 +278,7 @@
         "is_staff": true,
         "is_active": true,
         "groups": [],
-        "user_permissions": [
-            [
-                "change_activityarea",
-                "juntagrico",
-                "activityarea"
-            ],
-            [
-                "change_assignment",
-                "juntagrico",
-                "assignment"
-            ],
-            [
-                "change_jobtype",
-                "juntagrico",
-                "jobtype"
-            ],
-            [
-                "change_onetimejob",
-                "juntagrico",
-                "onetimejob"
-            ],
-            [
-                "add_recuringjob",
-                "juntagrico",
-                "recuringjob"
-            ],
-            [
-                "change_recuringjob",
-                "juntagrico",
-                "recuringjob"
-            ]
-        ]
+        "user_permissions": []
     }
 },
 {

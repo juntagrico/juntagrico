@@ -133,6 +133,13 @@ def next_membership_end_date(cancellation_date=None):
     return datetime.date(endyear, endmonth, day)
 
 
+def next_subscription_end_date(cancellation_date=None):
+    cancellation_date = cancellation_date or datetime.date.today()
+    cancellation_month = Config.business_year_cancelation_month()
+    next_regular_cancellation_date = calculate_next_offset(32, cancellation_month, cancellation_date)
+    return end_of_specific_business_year(next_regular_cancellation_date)
+
+
 def calculate_next_offset(day, month, offset=None):
     offset = offset or datetime.date.today()
     if offset.month < month or (offset.month == month and offset.day < day):
