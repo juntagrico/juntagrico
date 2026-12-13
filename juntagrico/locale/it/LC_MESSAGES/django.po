@@ -2402,6 +2402,11 @@ msgstr "Tutte le tue scommesse"
 msgid "An alle {with_active_subscription} in diesen {depots}"
 msgstr ""
 
+#: juntagrico/forms/email.py
+#, python-brace-format
+msgid "An alle {with_active_subscription} in diesen Kategorien"
+msgstr ""
+
 #: juntagrico/forms/email.py:179
 #: juntagrico/templates/exports/amount_overview.html:52
 #: juntagrico/templates/exports/snippets/snippet_tour.html:19

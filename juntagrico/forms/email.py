@@ -186,10 +186,11 @@ class RecipientsForm(BaseRecipientsForm):
                 del self.fields['to_categories']
                 self.form_fields.remove('to_categories')
             else:
-                self._set_field_queryset('to_categories', SubscriptionCategory.objects.order_by('sort_order'))
+                # with a single category, this is the same as "all with subscription"
+                self._set_field_queryset('to_categories', SubscriptionCategory.objects.order_by('sort_order'), 2)
 
-    def _set_field_queryset(self, field, queryset):
-        if not queryset.exists():
+    def _set_field_queryset(self, field, queryset, min_count=1):
+        if queryset.count() < min_count:
             del self.fields[field]
             self.form_fields.remove(field)
         else:

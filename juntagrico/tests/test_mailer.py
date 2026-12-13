@@ -318,6 +318,13 @@ class CategoryMailerTests(JuntagricoTestCaseWithShares):
         form = RecipientsForm(self.admin)
         self.assertNotIn('to_categories', form.fields)
 
+    def testFieldHiddenWithSingleCategory(self):
+        # with only one category, the option would be the same as "all with subscription"
+        self.other_category.delete()
+        form = RecipientsForm(self.admin)
+        self.assertNotIn('to_categories', form.fields)
+        self.assertNotIn('to_categories', form.form_fields)
+
 
 class MailerTests(JuntagricoTestCaseWithShares):
     def testMailer(self):
