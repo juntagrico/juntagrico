@@ -200,8 +200,6 @@ Example:
         {% include 'your/own/login_option.html' %}
     {% endblock %}
 
-To explain a refused login on this page, see :ref:`set_login_error <reference-hooks-set_login_error>`.
-
 Signup Templates
 ----------------
 
