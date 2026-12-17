@@ -64,8 +64,29 @@ class MemberQuerySet(SubscriptionMembershipQuerySetMixin, QuerySet):
             deactivation_date__isnull=True
         )
 
-    def has_active_subscription(self, on_date=None, in_depot=None):
+    def has_active_subscription(self, on_date=None, in_depot=None, exclude_absent=False):
         on_date = on_date or datetime.date.today()
+        if exclude_absent:
+            from juntagrico.entity.member import SubscriptionMembership
+            memberships = SubscriptionMembership.objects.filter(
+                Q(leave_date__isnull=True) | Q(leave_date__gt=on_date),
+                Q(subscription__deactivation_date__isnull=True)
+                | Q(subscription__deactivation_date__gt=on_date),
+                member=OuterRef('pk'),
+                join_date__isnull=False,
+                join_date__lte=on_date,
+                subscription__activation_date__isnull=False,
+                subscription__activation_date__lte=on_date,
+            ).exclude(
+                subscription__absences__start_date__lte=on_date,
+                subscription__absences__end_date__gte=on_date,
+            )
+            if in_depot is not None:
+                if is_iterable(in_depot):
+                    memberships = memberships.filter(subscription__depot__in=in_depot)
+                else:
+                    memberships = memberships.filter(subscription__depot=in_depot)
+            return self.filter(Exists(memberships))
         depot_query = []
         if in_depot is not None:
             if is_iterable(in_depot):
