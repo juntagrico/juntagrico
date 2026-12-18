@@ -1,12 +1,18 @@
+from django.template import Context, Template
 from django.test import override_settings
 from django.utils import translation
 
 from . import JuntagricoTestCase
 from .. import defaults
 from ..config import Config
+from ..context_processors import Vocabulary
 
 
 class VocabularyTests(JuntagricoTestCase):
+    def testMissingVocabularyInTemplateRaises(self):
+        with self.assertRaisesRegex(LookupError, "Vocabulary entry 'not_a_vocabulary_entry' not found"):
+            Template('{{ vocabulary.not_a_vocabulary_entry }}').render(Context({'vocabulary': Vocabulary()}))
+
     @override_settings(
         VOCABULARY=defaults.german(
             account=('K', 'Ks', 'f'),
