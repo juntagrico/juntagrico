@@ -383,7 +383,7 @@ class Config:
 
     @classmethod
     def documents(cls, tag, in_sentence=False):
-        documents = getattr(settings, 'DOCUMENTS', [])
+        documents = list(getattr(settings, 'DOCUMENTS', []))
 
         # get values from dedicated settings
         if business_regulations := cls.business_regulations().strip():
