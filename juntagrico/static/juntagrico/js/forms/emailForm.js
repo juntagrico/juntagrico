@@ -1,7 +1,7 @@
 $(function () {
-    // if all with active subcription are selected, selection of depots is obsolete
+    // if all with active subcription are selected, selection of depots and subscription categories is obsolete
     $('[value="all_subscriptions"]').on('change', function () {
-        $('#div_id_to_depots').toggle(!this.checked)
+        $('#div_id_to_depots, #div_id_to_categories').toggle(!this.checked)
     })
 
     // if all are selected, all other selections are obsolete
