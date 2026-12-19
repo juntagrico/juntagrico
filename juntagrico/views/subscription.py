@@ -63,7 +63,11 @@ def single(request, subscription_id=None):
         prefix='member_'
     ).annotate_assignments_progress().get(pk=subscription)
 
-    subscription_membership = member.subscriptionmembership_set.get(subscription=subscription)
+    subscription_membership = (
+        member.subscriptionmembership_set.filter(subscription=subscription)
+        .order_by(F('leave_date').desc(nulls_first=True), '-join_date')
+        .first()
+    )
     return render(request, 'juntagrico/my/subscription/single.html', {
         'member': member,
         'subscription': subscription,
