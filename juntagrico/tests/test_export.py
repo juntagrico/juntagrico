@@ -60,9 +60,12 @@ class ExportTests(JuntagricoTestCase):
         export_url = reverse('admin:juntagrico_subscription_export')
         response = self.assertGet(export_url, member=self.admin)
         fields = response.context_data['form'].resource_fields
+        self.member2.mobile_phone = 'mobile-export-regression-test'
+        self.member2.save(update_fields=['mobile_phone'])
         response = self.assertPost(export_url, member=self.admin,
                                    data=self.get_data(selected=fields['SubscriptionResource']))
         self.assertEqual(response.headers['Content-Type'], 'text/csv')
+        self.assertIn('mobile-export-regression-test', response.content.decode())
         response = self.assertPost(export_url, member=self.admin,
                                    data=self.get_data(2, selected=fields['SubscriptionPartResource']))
         self.assertEqual(response.headers['Content-Type'], 'text/csv')

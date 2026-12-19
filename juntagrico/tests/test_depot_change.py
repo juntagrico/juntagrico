@@ -1,9 +1,59 @@
+import datetime
+
 from django.contrib.auth.models import Permission
 from django.core import mail
 from django.core.management import call_command
 from django.urls import reverse
 
 from . import JuntagricoTestCase
+from ..entity.member import SubscriptionMembership
+
+MARKER = 'DEPOT-ACCESS-MARKER-0001'
+
+
+class DepotAccessInformationTests(JuntagricoTestCase):
+    """The depot access information is documented as "only visible for members of the depot"."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.depot.access_information = MARKER
+        cls.depot.save()
+        today = datetime.date.today()
+        # account that never had a subscription in this depot
+        cls.outsider = cls.create_member('outsider@x.invalid')
+        # account that left a running subscription of the depot yesterday
+        cls.former = cls.create_member('former@x.invalid')
+        running_sub = cls.create_sub(cls.depot, cls.sub_type, today - datetime.timedelta(60))
+        SubscriptionMembership.objects.create(
+            member=cls.former, subscription=running_sub,
+            join_date=today - datetime.timedelta(60), leave_date=today - datetime.timedelta(1),
+        )
+        # account that belongs to a subscription that was deactivated yesterday
+        cls.ended = cls.create_member('ended@x.invalid')
+        SubscriptionMembership.objects.create(
+            member=cls.ended, subscription=cls.sub3,
+            join_date=today - datetime.timedelta(3),
+        )
+
+    def get_depot_page(self, member):
+        return self.assertGet(reverse('depot', args=[self.depot.pk]), member=member)
+
+    def test_current_subscriber_sees_access_information_of_own_depot(self):
+        self.assertContains(self.get_depot_page(self.member), MARKER)
+
+    def test_account_without_subscription_in_depot_does_not_see_access_information(self):
+        self.assertNotContains(self.get_depot_page(self.outsider), MARKER)
+
+    def test_member_who_left_the_subscription_does_not_see_access_information(self):
+        self.assertNotContains(self.get_depot_page(self.former), MARKER)
+
+    def test_member_of_deactivated_subscription_does_not_see_access_information(self):
+        self.assertNotContains(self.get_depot_page(self.ended), MARKER)
+
+    def test_member_of_not_yet_started_subscription_still_sees_access_information(self):
+        # not changed by the fix: the depot page is the landing page of members who start soon
+        self.assertContains(self.get_depot_page(self.member2), MARKER)
 
 
 class DepotChangeTests(JuntagricoTestCase):

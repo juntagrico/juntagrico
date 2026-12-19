@@ -199,6 +199,19 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
         self.assertEqual(sub_membership.count(), 1)
         self.assertEqual(sub_membership.first().join_date, None)
 
+    def testSubscriptionPageAfterRejoining(self):
+        today = datetime.date.today()
+        a_while_ago = today - datetime.timedelta(days=10)
+        old_sub = self.create_sub(self.depot, self.sub_type, activation_date=a_while_ago)
+        SubscriptionMembership.objects.create(subscription=old_sub, member=self.member4, join_date=a_while_ago)
+        self.member4.leave_subscription(old_sub, changedate=today - datetime.timedelta(days=5))
+        self.member4.join_subscription(old_sub)
+        self.assertEqual(old_sub.subscriptionmembership_set.count(), 2)
+
+        response = self.assertGet(reverse('subscription-single', args=[old_sub.pk]), member=self.member4)
+
+        self.assertIsNone(response.context['subscription_membership'].leave_date)
+
     def testJoinFutureSub(self):
         # joining subscription with future activation date should set the join date to that same activation date.
         next_week = datetime.date.today() + datetime.timedelta(days=7)

@@ -15,7 +15,7 @@ class SubscriptionResource(DateRangeResourceMixin, resources.ModelResource):
     primary_member_name = Field('primary_member__get_name')
     primary_member_email = Field('primary_member__email')
     primary_member_phone = Field('primary_member__phone')
-    primary_member_mobile = Field('primary_member__mobile')
+    primary_member_mobile = Field('primary_member__mobile_phone')
     primary_member_street = Field('primary_member__addr_street')
     primary_member_zipcode = Field('primary_member__addr_zipcode')
     primary_member_location = Field('primary_member__addr_location')

@@ -69,23 +69,15 @@ class JuntagricoAuthenticationForm(AuthenticationForm):
                 code='mail_unconfirmed',
             )
 
+        try:
+            validate_password(self.request.POST.get('password'), user)
+        except ValidationError:
+            # middleware will restrict this session to the password-change flow.
+            self.request.session['must_change_password'] = True
+
 
 class JuntagricoLoginView(LoginView):
     form_class = JuntagricoAuthenticationForm
-
-    def form_valid(self, form):
-        user = form.get_user()
-
-        try:
-            validate_password(form.cleaned_data["password"], user)
-        except ValidationError:
-            # LoginView logs the user in here; middleware will restrict
-            # this session to the password-change flow.
-            response = super().form_valid(form)
-            self.request.session["must_change_password"] = True
-            return response
-
-        return super().form_valid(form)
 
 
 class JuntagricoPasswordResetForm(PasswordResetForm):

@@ -2,8 +2,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import Q
-from django.utils.html import urlize
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html, urlize, escape
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
 
@@ -39,10 +38,10 @@ class Contact(JuntagricoBasePoly):
     sort_order = models.PositiveIntegerField(_('Reihenfolge'), default=0, blank=False, null=False)
 
     def to_html(self):
-        return mark_safe('<span class="contact contact-{}">{}</span>'.format(
+        return format_html('<span class="contact contact-{}">{}</span>',
             self.__class__.__name__.lower().replace('contact', ''),
             self._inner_html()
-        ))
+        )
 
     def _inner_html(self):
         raise NotImplementedError
@@ -91,14 +90,15 @@ class MemberContact(Contact):
         return None
 
     def _inner_html(self):
-        inner_html = '<span class="contact-member-name">{}</span>\n'.format(self.member)
+        inner_html = format_html('<span class="contact-member-name">{}</span>\n', self.member)
         if self.show_email:
-            inner_html += '<span class="contact-member-email"><a href="mailto:{0}">{0}</a>' \
-                          '</span>\n'.format(self.member.email)
+            inner_html += format_html('<span class="contact-member-email"><a href="mailto:{0}">{0}</a>'
+                                      '</span>\n', self.member.email)
         if self.show_tel:
             if self.member.mobile_phone:
-                inner_html += '<span class="contact-member-mobile-phone">{}</span>\n'.format(self.member.mobile_phone)
-            inner_html += '<span class="contact-member-phone">{}</span>\n'.format(self.member.phone)
+                inner_html += format_html('<span class="contact-member-mobile-phone">{}</span>\n',
+                                          self.member.mobile_phone)
+            inner_html += format_html('<span class="contact-member-phone">{}</span>\n', self.member.phone)
         return inner_html
 
     def copy(self):
@@ -116,7 +116,7 @@ class EmailContact(Contact):
         return self.email
 
     def _inner_html(self):
-        return '<a href="mailto:{0}">{0}</a>'.format(self.email)
+        return format_html('<a href="mailto:{0}">{0}</a>', self.email)
 
     def copy(self):
         return EmailContact(email=self.email)
@@ -133,7 +133,7 @@ class PhoneContact(Contact):
         return self.phone
 
     def _inner_html(self):
-        return self.phone
+        return escape(self.phone)
 
     def copy(self):
         return PhoneContact(phone=self.phone)
@@ -150,7 +150,7 @@ class TextContact(Contact):
         return self.text
 
     def _inner_html(self):
-        return urlize(self.text)
+        return urlize(self.text, autoescape=True)
 
     def copy(self):
         return TextContact(text=self.text)

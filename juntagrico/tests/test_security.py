@@ -8,7 +8,7 @@ from django.urls import reverse, resolve
 from juntagrico.defaults import allow_group, user_queryset, password_validators
 from juntagrico.middleware import view_match, RequirePasswordChangeMiddleware
 from juntagrico.util.redirect import safe_redirect
-from . import JuntagricoTestCaseWithShares
+from . import JuntagricoJobTestCase, JuntagricoTestCaseWithShares
 
 
 fake_response = type('Response', (), {'status_code': 200})()
@@ -48,20 +48,37 @@ DOC_EXAMPLE_VALIDATORS = [
 class PasswordValidationTests(JuntagricoTestCaseWithShares):
     """Tests for password validation flow in login and password change views."""
 
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.member.confirmed = True
+        cls.member.save()
+
     def test_login_with_weak_password_sets_session_flag(self):
         """When a user logs in with a weak password, the session should be flagged
         for password change (auth.py lines 77-82)."""
         # Set a weak password and confirm the member
         self.member.user.set_password('short')
         self.member.user.save()
-        self.member.confirmed = True
-        self.member.save()
         # Login with the weak password
         response = self.client.post(reverse('login'), {
             'username': self.member.email,
             'password': 'short',
         })
         # User should be logged in (redirect), and session flag set
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.client.session.get('must_change_password'))
+
+    def test_admin_login_with_weak_password_sets_session_flag(self):
+        """Admin logins with a weak password should require a password change too."""
+        self.member.user.set_password('short')
+        self.member.user.save()
+
+        response = self.client.post(reverse('admin:login'), {
+            'username': self.member.email,
+            'password': 'short',
+        })
+
         self.assertEqual(response.status_code, 302)
         self.assertTrue(self.client.session.get('must_change_password'))
 
@@ -460,3 +477,28 @@ class DocExamplePasswordValidationTests(JuntagricoTestCaseWithShares):
         validate_password('LongEnoughPassword123!', self.member.user)
         self.member.coordinated_areas.remove(area)
         area.delete()
+
+
+class ContactHtmlEscapingTests(JuntagricoJobTestCase):
+    """Tests that Contact.to_html() escapes user-controlled fields."""
+
+    def test_member_contact_escapes_profile_phone_and_name(self):
+        from juntagrico.entity.contact import MemberContact
+
+        payload = '<img src=x onerror=alert(1)>'
+        self.member_contact.display = MemberContact.DISPLAY_EMAIL_TEL
+        self.member_contact.save()
+        self.member2.first_name = '<b>Alice</b>'
+        self.member2.phone = payload
+        self.member2.mobile_phone = '<svg onload=alert(2)>'
+        self.member2.save()
+
+        self.client.force_login(self.member.user)
+        response = self.client.get(reverse('job', args=[self.complex_job.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, payload)
+        self.assertNotContains(response, '<b>Alice</b>')
+        self.assertNotContains(response, '<svg onload=alert(2)>')
+        self.assertContains(response, '&lt;img src=x onerror=alert(1)&gt;')
+        self.assertContains(response, '&lt;b&gt;Alice&lt;/b&gt;')
+        self.assertContains(response, '&lt;svg onload=alert(2)&gt;')
