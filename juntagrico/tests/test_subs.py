@@ -188,6 +188,19 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
         with self.assertRaises(ValidationError):
             self.member4.join_subscription(self.sub)
 
+    def testSubscriptionPageAfterRejoining(self):
+        today = datetime.date.today()
+        a_while_ago = today - datetime.timedelta(days=10)
+        old_sub = self.create_sub(self.depot, self.sub_type, activation_date=a_while_ago)
+        SubscriptionMembership.objects.create(subscription=old_sub, member=self.member4, join_date=a_while_ago)
+        self.member4.leave_subscription(old_sub, changedate=today - datetime.timedelta(days=5))
+        self.member4.join_subscription(old_sub)
+        self.assertEqual(old_sub.subscriptionmembership_set.count(), 2)
+
+        response = self.assertGet(reverse('subscription-single', args=[old_sub.pk]), member=self.member4)
+
+        self.assertIsNone(response.context['subscription_membership'].leave_date)
+
     def testCancel(self):
         self.assertGet(reverse('sub-cancel', args=[self.sub.pk]), 200)
         self.assertPost(reverse('sub-cancel', args=[self.sub.pk]), code=302)
