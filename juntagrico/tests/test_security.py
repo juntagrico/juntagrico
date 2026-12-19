@@ -8,7 +8,7 @@ from django.urls import reverse, resolve
 from juntagrico.defaults import allow_group, user_queryset, password_validators
 from juntagrico.middleware import view_match, RequirePasswordChangeMiddleware
 from juntagrico.util.redirect import safe_redirect
-from . import JuntagricoTestCaseWithShares
+from . import JuntagricoJobTestCase, JuntagricoTestCaseWithShares
 
 
 fake_response = type('Response', (), {'status_code': 200})()
@@ -477,3 +477,28 @@ class DocExamplePasswordValidationTests(JuntagricoTestCaseWithShares):
         validate_password('LongEnoughPassword123!', self.member.user)
         self.member.coordinated_areas.remove(area)
         area.delete()
+
+
+class ContactHtmlEscapingTests(JuntagricoJobTestCase):
+    """Tests that Contact.to_html() escapes user-controlled fields."""
+
+    def test_member_contact_escapes_profile_phone_and_name(self):
+        from juntagrico.entity.contact import MemberContact
+
+        payload = '<img src=x onerror=alert(1)>'
+        self.member_contact.display = MemberContact.DISPLAY_EMAIL_TEL
+        self.member_contact.save()
+        self.member2.first_name = '<b>Alice</b>'
+        self.member2.phone = payload
+        self.member2.mobile_phone = '<svg onload=alert(2)>'
+        self.member2.save()
+
+        self.client.force_login(self.member.user)
+        response = self.client.get(reverse('job', args=[self.complex_job.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, payload)
+        self.assertNotContains(response, '<b>Alice</b>')
+        self.assertNotContains(response, '<svg onload=alert(2)>')
+        self.assertContains(response, '&lt;img src=x onerror=alert(1)&gt;')
+        self.assertContains(response, '&lt;b&gt;Alice&lt;/b&gt;')
+        self.assertContains(response, '&lt;svg onload=alert(2)&gt;')
