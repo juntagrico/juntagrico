@@ -48,20 +48,37 @@ DOC_EXAMPLE_VALIDATORS = [
 class PasswordValidationTests(JuntagricoTestCaseWithShares):
     """Tests for password validation flow in login and password change views."""
 
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.member.confirmed = True
+        cls.member.save()
+
     def test_login_with_weak_password_sets_session_flag(self):
         """When a user logs in with a weak password, the session should be flagged
         for password change (auth.py lines 77-82)."""
         # Set a weak password and confirm the member
         self.member.user.set_password('short')
         self.member.user.save()
-        self.member.confirmed = True
-        self.member.save()
         # Login with the weak password
         response = self.client.post(reverse('login'), {
             'username': self.member.email,
             'password': 'short',
         })
         # User should be logged in (redirect), and session flag set
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.client.session.get('must_change_password'))
+
+    def test_admin_login_with_weak_password_sets_session_flag(self):
+        """Admin logins with a weak password should require a password change too."""
+        self.member.user.set_password('short')
+        self.member.user.save()
+
+        response = self.client.post(reverse('admin:login'), {
+            'username': self.member.email,
+            'password': 'short',
+        })
+
         self.assertEqual(response.status_code, 302)
         self.assertTrue(self.client.session.get('must_change_password'))
 

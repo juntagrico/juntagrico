@@ -1,8 +1,12 @@
 from django.contrib import admin
 from django.db.models import Q
 
+from juntagrico.util.auth import JuntagricoAuthenticationForm
+
 
 class JuntagricoAdminSite(admin.AdminSite):
+    login_form = JuntagricoAuthenticationForm
+
     def has_permission(self, request):
         # give area coordinators access to admin
         return request.user.is_active and (
