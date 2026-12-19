@@ -71,8 +71,11 @@ def depot(request, depot_id):
     depot = get_object_or_404(Depot, id=int(depot_id))
     renderdict = {
         'depot': depot,
-        'show_access': request.user.member.subscriptionmembership_set.filter(
-            subscription__depot=depot).count() > 0
+        # not for accounts that left the subscription or whose subscription was deactivated
+        # (members of a subscription that has not started yet still see it, as before)
+        'show_access': request.user.member.subscriptions.joining()
+        .filter(depot=depot)
+        .exists(),
     }
     return render(request, 'juntagrico/my/depot/show.html', renderdict)
 
