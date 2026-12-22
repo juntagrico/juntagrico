@@ -15,6 +15,7 @@
 
 {% block content %}
     {% config "enable_shares" as c_enable_shares %}
+    {% config "enable_membership" as c_enable_membership %}
 
     <div class="row">
         <div class="col-12 col-xl-5 mb-4">
@@ -23,8 +24,10 @@
             {% endblock %}
 
             {% block membership %}
-                {% if perms.juntagrico.view_membership or perms.juntagrico.change_membership %}
-                    {% include 'juntagrico/manage/membership/snippets/card.html' %}
+                {% if c_enable_membership %}
+                    {% if perms.juntagrico.view_membership or perms.juntagrico.change_membership %}
+                        {% include 'juntagrico/manage/membership/snippets/card.html' %}
+                    {% endif %}
                 {% endif %}
             {% endblock %}
 

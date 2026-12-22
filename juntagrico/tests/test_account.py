@@ -3,6 +3,7 @@ import datetime
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core import mail
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -125,6 +126,11 @@ class AccountOverviewTests(JuntagricoTestCaseWithShares):
         self.assertGet(reverse('manage-account-single', args=[self.inactive_member.id]), member=self.admin)
         self.assertGet(reverse('manage-account-single', args=[self.future_inactive_member.id]), member=self.admin)
         self.assertGet(reverse('manage-account-single', args=[self.area_admin.id]), member=self.admin)
+
+    @override_settings(MEMBERSHIP={'enable': False})
+    def testAccountOverviewWithoutMemberships(self):
+        response = self.assertGet(reverse('manage-account-single', args=[self.member3.id]), member=self.admin)
+        self.assertTemplateNotUsed(response, 'juntagrico/manage/membership/snippets/card.html')
 
     def testAccountNoteEdit(self):
         data = {'notes': 'New note'}
