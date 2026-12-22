@@ -43,6 +43,7 @@ from juntagrico.entity.subs import Subscription, SubscriptionPart, SubscriptionS
 from juntagrico import forms
 from juntagrico.forms import DateRangeForm, SubscriptionPartContinueByAdminForm, TrialCloseoutForm
 from juntagrico.forms.account import NotesForm
+from juntagrico.forms.membership import CancelAndDeactivateForm
 from juntagrico.mailer import membernotification
 from juntagrico.util import return_to_previous_location, temporal
 from juntagrico.util.auth import MultiplePermissionsRequiredMixin
@@ -201,7 +202,7 @@ class MembershipView(MultiplePermissionsRequiredMixin, TitledListView):
 
 
 class MembershipActiveView(FormMixin, MembershipView):
-    form_class = forms.membership.CancelAndDeactivateForm
+    form_class = CancelAndDeactivateForm
 
     def get_form_kwargs(self):
         form_kwargs = super().get_form_kwargs()
@@ -218,7 +219,7 @@ class MembershipActiveView(FormMixin, MembershipView):
 def membership_cancel_and_deactivate(request):
     memberships = Membership.objects.filter(id__in=request.POST.get('membership_ids').split('_'))
     for membership in memberships:
-        form = forms.membership.CancelAndDeactivateForm(request.POST, instance=membership)
+        form = CancelAndDeactivateForm(request.POST, instance=membership)
         if form.is_valid():
             form.save()
             if form.cleaned_data['deactivation_date'] is not None:
