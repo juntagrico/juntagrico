@@ -1,4 +1,6 @@
+from django.apps import apps
 from django.conf import settings
+from django.contrib import admin
 from django.core.checks import Tags, Warning, Error, register
 from django.template import engines
 from django.template.backends.django import DjangoTemplates
@@ -53,3 +55,25 @@ def check_context_processors(app_configs, **kwargs):
             )
         )
     return errors
+
+
+@register(Tags.admin)
+def check_admin_site(app_configs, **kwargs):
+    if not apps.is_installed('django.contrib.admin'):
+        return []
+
+    # imports models, which are not ready yet when this module is loaded
+    from juntagrico.admin_sites import JuntagricoAdminSite
+
+    if isinstance(admin.site, JuntagricoAdminSite):
+        return []
+    return [
+        Warning(
+            'The default admin site is not a JuntagricoAdminSite. Logins via the admin skip the login '
+            'checks of juntagrico and coordinators without staff status can not access the admin.',
+            hint='Replace "django.contrib.admin" with "juntagrico.apps.JuntagricoAdminConfig" in INSTALLED_APPS '
+                 'or let your custom admin site inherit from "juntagrico.admin_sites.JuntagricoAdminSite".',
+            obj=settings,
+            id='juntagrico.W001',
+        )
+    ]

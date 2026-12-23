@@ -91,6 +91,26 @@ msgstr "Beispiel — starke Passwörter für Staff und Koordinatoren erforderlic
 msgid "The ``RequirePasswordChangeMiddleware`` allows certain URLs to remain accessible even during the forced password change flow. By default these are the password page, logout, JS i18n, and impersonate-stop. You can extend this list with the :ref:`ALWAYS_ALLOWED_URLNAMES <reference-settings-always-allowed-urlnames>` setting."
 msgstr "Die ``RequirePasswordChangeMiddleware`` erlaubt bestimmten URLs, auch während des erzwungenen Passwortänderungs-Flows zugänglich zu bleiben. Standardweise sind dies die Passwortseite, Logout, JS i18n und impersonate-stop. Diese Liste kann mit der Einstellung :ref:`ALWAYS_ALLOWED_URLNAMES <reference-settings-always-allowed-urlnames>` erweitert werden."
 
+#: ../../intro/deployment.rst:130
+msgid "Admin Site"
+msgstr "Admin-Oberfläche"
+
+#: ../../intro/deployment.rst:132
+msgid "Use the admin site of juntagrico instead of the default one of django. Otherwise, logins via the admin skip the login checks of juntagrico, including the password validation described above, and coordinators without staff status can not access the admin."
+msgstr "Verwende die Admin-Oberfläche von Juntagrico anstelle der Standard-Oberfläche von Django. Andernfalls umgehen Anmeldungen über den Admin die Login-Prüfungen von Juntagrico, einschliesslich der oben beschriebenen Passwortvalidierung, und Koordinatoren ohne Staff-Status haben keinen Zugriff auf den Admin."
+
+#: ../../intro/deployment.rst:136
+msgid "In projects created before this was part of the template, replace ``'django.contrib.admin'`` in the ``settings.py``:"
+msgstr "Ersetze in Projekten, die erstellt wurden, bevor dies Teil der Vorlage war, ``'django.contrib.admin'`` in ``settings.py``:"
+
+#: ../../intro/deployment.rst:146
+msgid "If you use your own admin site, let it inherit from ``juntagrico.admin_sites.JuntagricoAdminSite``."
+msgstr "Wenn du eine eigene Admin-Oberfläche verwendest, lass sie von ``juntagrico.admin_sites.JuntagricoAdminSite`` erben."
+
+#: ../../intro/deployment.rst:148
+msgid "The system check ``juntagrico.W001`` warns if this is not set up. If this is intentional, silence it with ``SILENCED_SYSTEM_CHECKS = ['juntagrico.W001']``."
+msgstr "Der System-Check ``juntagrico.W001`` warnt, wenn dies nicht eingerichtet ist. Ist das beabsichtigt, kannst du die Warnung mit ``SILENCED_SYSTEM_CHECKS = ['juntagrico.W001']`` unterdrücken."
+
 #: ../../intro/deployment.rst:115
 msgid "Rich Text Sanitization"
 msgstr "Rich-Text-Bereinigung"
