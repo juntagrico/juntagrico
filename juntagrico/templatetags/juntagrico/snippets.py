@@ -18,11 +18,14 @@ register = template.Library()
 
 @register.inclusion_tag('snippets/impersonation_link.html')
 def impersonate_start(request, member):
-    if not Config.allow_impersonate(request):
-        return {'can_impersonate': False}
-
+    # This only decides if the link is shown. The impersonate views and middleware always check the permission again.
+    # Do not move this cache into the permission check itself: the impersonate middleware calls it with the
+    # impersonating user, before it replaces request.user with the impersonated user.
     if not hasattr(request, 'users_impersonable'):
-        request.users_impersonable = users_impersonable(request)
+        request.users_impersonable = users_impersonable(request) if Config.allow_impersonate(request) else None
+
+    if request.users_impersonable is None:
+        return {'can_impersonate': False}
 
     user = member.user
     return {
