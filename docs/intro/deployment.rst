@@ -124,6 +124,30 @@ Example — require strong passwords for staff and coordinators:
     the password page, logout, JS i18n, and impersonate-stop. You can extend
     this list with the :ref:`ALWAYS_ALLOWED_URLNAMES <reference-settings-always-allowed-urlnames>` setting.
 
+.. _intro-security-admin-site:
+
+Admin Site
+^^^^^^^^^^
+
+Use the admin site of juntagrico instead of the default one of django. Otherwise, logins via the admin
+skip the login checks of juntagrico, including the password validation described above,
+and coordinators without staff status can not access the admin.
+
+In projects created before this was part of the template, replace ``'django.contrib.admin'`` in the ``settings.py``:
+
+.. code-block:: python
+
+    INSTALLED_APPS = [
+        # ...
+        'juntagrico.apps.JuntagricoAdminConfig',  # instead of 'django.contrib.admin'
+        # ...
+    ]
+
+If you use your own admin site, let it inherit from ``juntagrico.admin_sites.JuntagricoAdminSite``.
+
+The system check ``juntagrico.W001`` warns if this is not set up. If this is intentional, silence it with
+``SILENCED_SYSTEM_CHECKS = ['juntagrico.W001']``.
+
 Rich Text Sanitization
 ^^^^^^^^^^^^^^^^^^^^^^
 

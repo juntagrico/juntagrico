@@ -1,8 +1,10 @@
 
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group, Permission
 from django.contrib.sessions.backends.db import SessionStore
 from django.core.exceptions import ValidationError
-from django.test import override_settings, RequestFactory
+from django.db import connection
+from django.test import override_settings, RequestFactory, tag
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse, resolve
 
 from juntagrico.defaults import allow_group, user_queryset, password_validators
@@ -312,6 +314,54 @@ class ImpersonationTests(JuntagricoTestCaseWithShares):
         qs = check(request)
         # Non-staff users should be in the queryset
         self.assertTrue(qs.filter(pk=self.member2.user.pk).exists())
+
+
+allow_test_impersonators = allow_group('test_impersonators')
+
+
+@tag('shares')
+@override_settings(IMPERSONATE={'CUSTOM_ALLOW': 'juntagrico.tests.test_security.allow_test_impersonators'})
+class ImpersonationLinkTests(JuntagricoTestCaseWithShares):
+    """Tests for the impersonation link in the member lists."""
+
+    def setUp(self):
+        self.group = Group.objects.create(name='test_impersonators')
+        self.url = reverse('manage-share')
+        self.link = reverse('impersonate-start', args=[self.member2.user.pk])
+        self.create_paid_share(self.member2)
+        self.client.force_login(self.admin.user)
+
+    def get_list(self):
+        """:return: the response and the number of queries that check the group"""
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(len(response.context['object_list']()), 1)
+        return response, sum('test_impersonators' in query['sql'] for query in queries)
+
+    def test_permission_is_checked_once_per_request(self):
+        response, checks = self.get_list()
+        self.assertNotContains(response, self.link)
+        self.assertEqual(checks, 1)
+        # the result must not outlive the request
+        self.admin.user.groups.add(self.group)
+        response, checks = self.get_list()
+        self.assertContains(response, self.link)
+        self.assertEqual(checks, 1)
+        self.admin.user.groups.remove(self.group)
+        response, checks = self.get_list()
+        self.assertNotContains(response, self.link)
+        self.assertEqual(checks, 1)
+
+    def test_impersonated_user_does_not_inherit_permission(self):
+        self.admin.user.groups.add(self.group)
+        # member may see the list, but may not impersonate
+        self.member.user.user_permissions.add(Permission.objects.get(codename='view_share'))
+        self.client.get(reverse('impersonate-start', args=[self.member.user.pk]))
+        response, _ = self.get_list()
+        self.assertEqual(response.context['request'].user, self.member.user)
+        self.assertTrue(response.context['request'].user.is_impersonate)
+        self.assertNotContains(response, self.link)
 
 
 class MailTemplateAdminTests(JuntagricoTestCaseWithShares):
