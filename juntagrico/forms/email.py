@@ -141,8 +141,15 @@ class RecipientsForm(BaseRecipientsForm):
             attrs={'data-minimum-input-length': 0}
         )
     )
+    exclude_absent_subscriptions = forms.BooleanField(
+        label=format_lazy(
+            _('Abwesende {subscriptions} ausschliessen'),
+            subscriptions=Config.vocabulary('subscription_pl')
+        ),
+        required=False
+    )
 
-    form_fields = ['to_list', 'to_areas', 'to_jobs', 'to_depots', 'to_members', 'copy']
+    form_fields = ['to_list', 'to_areas', 'to_jobs', 'to_depots', 'exclude_absent_subscriptions', 'to_members', 'copy']
 
     def __init__(self, sender, *args, areas=None, depots=None, **kwargs):
         super().__init__(sender, *args, areas=areas, depots=depots, **kwargs)
@@ -199,13 +206,16 @@ class RecipientsForm(BaseRecipientsForm):
     def _populate_recipients_queryset(self, recipients):
         cleaned_data = self.cleaned_data
         to_list = cleaned_data.get('to_list', [])
+        exclude_absent = cleaned_data.get('exclude_absent_subscriptions', False)
         if 'all' in to_list:
             recipients |= Member.objects.active()
         else:
             if 'all_subscriptions' in to_list:
-                recipients |= Member.objects.active().has_active_subscription()
+                recipients |= Member.objects.active().has_active_subscription(exclude_absent=exclude_absent)
             elif to_depots := cleaned_data.get('to_depots'):
-                recipients |= Member.objects.active().has_active_subscription(in_depot=to_depots)
+                recipients |= Member.objects.active().has_active_subscription(
+                    in_depot=to_depots, exclude_absent=exclude_absent
+                )
             if 'all_shares' in to_list:
                 recipients |= Member.objects.active().has_active_shares()
             if 'all_memberships' in to_list:
@@ -233,7 +243,15 @@ class DepotRecipientsForm(BaseRecipientsForm):
         required=False
     )
 
-    form_fields = ['to_depot', *BaseRecipientsForm.form_fields]
+    exclude_absent_subscriptions = forms.BooleanField(
+        label=format_lazy(
+            _('Abwesende {subscriptions} ausschliessen'),
+            subscriptions=Config.vocabulary('subscription_pl')
+        ),
+        required=False
+    )
+
+    form_fields = ['to_depot', 'exclude_absent_subscriptions', *BaseRecipientsForm.form_fields]
 
     def __init__(self, sender, depot_id, *args, **kwargs):
         super().__init__(sender, *args, **kwargs)
@@ -248,7 +266,10 @@ class DepotRecipientsForm(BaseRecipientsForm):
 
     def _populate_recipients_queryset(self, recipients):
         if self.cleaned_data.get('to_depot'):
-            recipients |= Member.objects.active().has_active_subscription(in_depot=self.depot_id)
+            recipients |= Member.objects.active().has_active_subscription(
+                in_depot=self.depot_id,
+                exclude_absent=self.cleaned_data.get('exclude_absent_subscriptions', False)
+            )
         return super()._populate_recipients_queryset(recipients)
 
 
