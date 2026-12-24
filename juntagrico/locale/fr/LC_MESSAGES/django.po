@@ -2177,6 +2177,11 @@ msgid "An alle {with_active_subscription} in diesen {depots}"
 msgstr ""
 "À toutes les personnes ayant {with_active_subscription} dans ces {depots}"
 
+#: juntagrico/forms/email.py
+#, python-brace-format
+msgid "An alle {with_active_subscription} in diesen Kategorien"
+msgstr "À toutes les personnes ayant {with_active_subscription} dans ces catégories"
+
 #: juntagrico/forms/email.py:179
 #: juntagrico/templates/exports/amount_overview.html:52
 #: juntagrico/templates/exports/snippets/snippet_tour.html:19
