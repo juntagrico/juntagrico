@@ -1588,7 +1588,7 @@ msgstr "Surnom"
 #: juntagrico/entity/subs.py:48
 #, python-brace-format
 msgid "Ersetzt die {co_members} auf der {depot}-Liste."
-msgstr "Remplace les co-bénéficiaires de {} sur la liste {}."
+msgstr "Remplace les {co_members} sur la liste du {depot}."
 
 #: juntagrico/entity/subs.py:54
 #: juntagrico/templates/juntagrico/manage/subscription/pending.html:115
@@ -1605,7 +1605,7 @@ msgstr "Date de fin souhaitée"
 #: juntagrico/entity/subs.py:59
 #, python-brace-format
 msgid "Notizen für Administration. Nicht sichtbar für {member}"
-msgstr "Abonnement ({1}) {0}"
+msgstr "Notes pour l'administration. Non visible pour {member}"
 
 #: juntagrico/entity/subs.py:69
 #, python-brace-format
@@ -1954,7 +1954,7 @@ msgstr "Pour toi"
 msgid "Du hast bereits {num} {share}."
 msgid_plural "Du hast bereits {num} {shares}."
 msgstr[0] "Tu possèdes déjà {num} {share}."
-msgstr[1] "Tu possèdes déjà {num} {share}."
+msgstr[1] "Tu possèdes déjà {num} {shares}."
 msgstr[2] "Tu possèdes déjà {num} {shares}."
 
 #: juntagrico/forms/__init__.py:719
@@ -1962,7 +1962,7 @@ msgstr[2] "Tu possèdes déjà {num} {shares}."
 msgid "Besitzt bereits {num} {share}."
 msgid_plural "Besitzt bereits {num} {shares}."
 msgstr[0] "Possède déjà {num} {share}."
-msgstr[1] "Possède déjà {num} {share}."
+msgstr[1] "Possède déjà {num} {shares}."
 msgstr[2] "Possède déjà {num} {shares}."
 
 #: juntagrico/forms/__init__.py:722
@@ -1970,7 +1970,7 @@ msgstr[2] "Possède déjà {num} {shares}."
 msgid "Du brauchst insgesamt mindestens {num} {share}"
 msgid_plural "Du brauchst insgesamt mindestens {num} {shares}"
 msgstr[0] "Il te faut au total au moins {num} {share}"
-msgstr[1] "Il te faut au total au moins {num} {share}"
+msgstr[1] "Il te faut au total au moins {num} {shares}"
 msgstr[2] "Il te faut au total au moins {num} {shares}"
 
 #: juntagrico/forms/__init__.py:753
@@ -2197,7 +2197,7 @@ msgstr "Toutes les personnes ayant {with_active_subscription}"
 #: juntagrico/forms/email.py:195
 #, python-brace-format
 msgid "Alle mit {share}"
-msgstr "Tous avec {shares}"
+msgstr "Tous avec {share}"
 
 #: juntagrico/forms/email.py:228
 #, python-brace-format
@@ -2449,7 +2449,7 @@ msgstr "L'ordre des dates n'est pas correct."
 #: juntagrico/lifecycle/sub.py:45
 #, python-brace-format
 msgid "Ein:e Bezüger:in hat noch 1 aktive/n/s {subscription}"
-msgstr "Un·e bénéficiaire a encore une {0} active"
+msgstr "Un·e bénéficiaire a encore un {subscription} actif"
 
 #: juntagrico/lifecycle/sub.py:93
 #, python-brace-format
@@ -2465,7 +2465,9 @@ msgstr ""
 #: juntagrico/lifecycle/sub.py:107
 #, python-brace-format
 msgid "Verwalter:in muss auch {subscription}-Bezieher:in sein"
-msgstr "Le·la principal·e bénéficiaire doit aussi être bénéficiaire de la {}"
+msgstr ""
+"Le·la principal·e bénéficiaire doit aussi être bénéficiaire d'un "
+"{subscription}"
 
 #: juntagrico/lifecycle/sub.py:124
 #, python-brace-format
@@ -3039,7 +3041,7 @@ msgstr ""
 #: juntagrico/templates/change_nickname.html:18
 #, python-format
 msgid "Bitte vergiss nicht, deine %(v_co_member_pl)s zu informieren."
-msgstr "N'oublie pas d'informer tes co-souscripteurs."
+msgstr "N'oublie pas d'informer tes %(v_co_member_pl)s."
 
 #: juntagrico/templates/commands/shift_time.html:7
 msgid "Die Zeiten wurden verschoben."
@@ -3157,11 +3159,11 @@ msgstr "Retour à l'aperçu"
 #: juntagrico/templates/depot_change.html:37
 #: juntagrico/templates/future.html:24
 msgid "Aktuell"
-msgstr "Ancien %(v_depot)s"
+msgstr "Actuel"
 
 #: juntagrico/templates/depot_change.html:45
 msgid "Zukünftig"
-msgstr "Nouveau %(v_depot)s"
+msgstr "Futur"
 
 #: juntagrico/templates/depot_change.html:49
 #, python-format
@@ -4167,8 +4169,8 @@ msgid ""
 "Du erhältst dieses E-Mail, weil du %(v_the_depot_dat)s \"%(depot_name)s\" "
 "angehörst."
 msgstr ""
-"Tu reçois cet e-mail parce que tu es rattaché·e %(the_depot_dat)s "
-"« %(depot_name)s »."
+"Tu reçois cet e-mail parce que tu fais partie %(v_the_depot_dat)s « "
+"%(depot_name)s »."
 
 #: juntagrico/templates/juntagrico/mails/footer/job.html:6
 #, python-format
@@ -4490,7 +4492,7 @@ msgstr "Comptes résiliés"
 #: juntagrico/templates/juntagrico/manage/member/canceled.html:37
 #, python-format
 msgid "Aktive %(v_membership)s"
-msgstr "Adhésions résiliées"
+msgstr "%(v_membership)s active"
 
 #: juntagrico/templates/juntagrico/manage/member/canceled.html:42
 #: juntagrico/templates/juntagrico/manage/share/show.html:9
@@ -4993,7 +4995,7 @@ msgstr "%(v_share_pl)s impayées"
 #: juntagrico/templates/juntagrico/manage/share/unpaid.html:39
 #, python-format
 msgid "Benötigt für %(v_membership)s"
-msgstr "Nécessaire pour une %(v_subscription)s"
+msgstr "Requis pour %(v_membership)s"
 
 #: juntagrico/templates/juntagrico/manage/share/unpaid.html:28
 #: juntagrico/templates/juntagrico/manage/share/unpaid.html:44
@@ -5900,8 +5902,8 @@ msgid ""
 "Änderung aktiv wird."
 msgstr ""
 "<strong>Attention :</strong> ta demande de changement %(v_to_the_depot)s "
-"\"%(sfe)s\" a été enregistrée. Nous t'informerons par e-mail à %(email)s dès "
-"que le changement sera actif. "
+"\"%(depot)s\" a été enregistrée. Nous t'informerons par e-mail à %(email)s "
+"dès que le changement sera actif."
 
 #: juntagrico/templates/juntagrico/my/depot/snippets/change_pending_info.html:6
 #, python-format
@@ -5941,8 +5943,7 @@ msgstr "Devenir %(v_member_type)s"
 #: juntagrico/templates/juntagrico/subscription/create/summary.html:108
 #, python-format
 msgid "Jahresbeitrag: %(fee)s"
-msgstr ""
-"Ton adhésion en tant que %(v_member_type)s est résiliée depuis le %(cd)s."
+msgstr "Cotisation annuelle : %(fee)s"
 
 #: juntagrico/templates/juntagrico/my/membership/profile.html:30
 #, python-format
@@ -5952,7 +5953,7 @@ msgstr "Tu n'es pas %(v_not_a_member_type)s"
 #: juntagrico/templates/juntagrico/my/membership/profile.html:47
 #, python-format
 msgid "Deine %(v_membership)s ist seit dem %(cd)s gekündigt."
-msgstr "Ton adhésion en tant que %(v_member_type)s est active."
+msgstr "Ta %(v_membership)s est résiliée depuis le %(cd)s."
 
 #: juntagrico/templates/juntagrico/my/membership/profile.html:55
 msgid "Kündigung zurückziehen"
@@ -5997,8 +5998,8 @@ msgstr "Données personnelles modifiées avec succès"
 msgid ""
 "Bevor du dich als %(v_member_type)s anmeldest, lies bitte Folgendes durch:"
 msgstr ""
-"Requis pour cette %(v_subscription)s : %(rs)sAvant de t'inscrire en tant que "
-"%(v_member_type)s, lis attentivement ce qui suit :"
+"Avant de t'inscrire en tant que %(v_member_type)s, lis attentivement ce qui "
+"suit :"
 
 #: juntagrico/templates/juntagrico/my/share/snippets/intro.html:6
 #, python-format
@@ -6202,12 +6203,12 @@ msgstr "Créer une %(v_subscription)s"
 #: juntagrico/templates/juntagrico/my/subscription/snippets/banners/leaving_membership.html:4
 #, python-format
 msgid "Du trittst aus %(v_this_subscription_dat)s am %(ld)s aus."
-msgstr "Tu quittes cette %(v_subscription)s le %(ld)s."
+msgstr "Tu quittes %(v_this_subscription_dat)s le %(ld)s."
 
 #: juntagrico/templates/juntagrico/my/subscription/snippets/banners/left_membership.html:4
 #, python-format
 msgid "Du bist am %(ld)s aus %(v_this_subscription_dat)s ausgetreten."
-msgstr "Tu as quitté cette %(v_subscription)s le %(ld)s."
+msgstr "Tu as quitté %(v_this_subscription_dat)s le %(ld)s."
 
 #: juntagrico/templates/juntagrico/my/subscription/snippets/banners/no_subscription.html:5
 #, python-format
@@ -6222,7 +6223,7 @@ msgstr "Ta %(v_subscription)s est encore sur la liste d'attente."
 #: juntagrico/templates/juntagrico/my/subscription/snippets/banners/waiting_membership.html:6
 #, python-format
 msgid "Du wirst %(v_this_subscription_dat)s am %(jd)s beitreten."
-msgstr "Tu rejoindras %(this_subscription_dat)s le %(jd)s."
+msgstr "Tu rejoindras %(v_this_subscription_dat)s le %(jd)s."
 
 #: juntagrico/templates/juntagrico/my/subscription/snippets/banners/waiting_membership.html:10
 #, python-format
@@ -6511,14 +6512,14 @@ msgid_plural ""
 "Für %(v_the_subscription_acc)s werden deinerseits mindestens %(count)s "
 "%(v_shares)s benötigt."
 msgstr[0] ""
-"Pour les composants %(v_subscription)s que tu as sélectionnés, tu as besoin "
-"au total de %(st)s %(v_share_pl)s. Tu peux bien sûr en acheter davantage."
+"Pour %(v_the_subscription_acc)s, tu as besoin d'au moins %(count)s "
+"%(v_share)s."
 msgstr[1] ""
-"Pour les composants %(v_subscription)s que tu as sélectionnés, tu as besoin "
-"au total de %(st)s %(v_share_pl)s. Tu peux bien sûr en acheter davantage."
+"Pour %(v_the_subscription_acc)s, tu as besoin d'au moins %(count)s "
+"%(v_shares)s."
 msgstr[2] ""
-"Pour les composants %(v_subscription)s que tu as sélectionnés, tu as besoin "
-"au total de %(st)s %(v_share_pl)s. Tu peux bien sûr en acheter davantage."
+"Pour %(v_the_subscription_acc)s, tu as besoin d'au moins %(count)s "
+"%(v_shares)s."
 
 #: juntagrico/templates/juntagrico/signup/invitation/new.html:83
 msgid "Einladung verbindlich annehmen"
@@ -6614,7 +6615,7 @@ msgid "<strong>%(assignments_float)s Stunde</strong> %(v_assignment)s"
 msgid_plural ""
 "<strong>%(assignments_float)s Stunden</strong> %(v_assignment_pl)s"
 msgstr[0] "<strong>%(assignments_float)s heure</strong> %(v_assignment)s"
-msgstr[1] "<strong>%(assignments_float)s heure</strong> %(v_assignment)s"
+msgstr[1] "<strong>%(assignments_float)s heures</strong> %(v_assignment_pl)s"
 msgstr[2] "<strong>%(assignments_float)s heures</strong> %(v_assignment_pl)s"
 
 #: juntagrico/templates/juntagrico/snippets/subscription/type.html:54
@@ -6622,7 +6623,7 @@ msgstr[2] "<strong>%(assignments_float)s heures</strong> %(v_assignment_pl)s"
 msgid "<strong>%(assignments_float)s</strong> %(v_assignment)s"
 msgid_plural "<strong>%(assignments_float)s</strong> %(v_assignment_pl)s"
 msgstr[0] "<strong>%(assignments_float)s</strong> %(v_assignment)s"
-msgstr[1] "<strong>%(assignments_float)s</strong> %(v_assignment)s"
+msgstr[1] "<strong>%(assignments_float)s</strong> %(v_assignment_pl)s"
 msgstr[2] "<strong>%(assignments_float)s</strong> %(v_assignment_pl)s"
 
 #: juntagrico/templates/juntagrico/snippets/subscription/type.html:69
@@ -6637,7 +6638,7 @@ msgstr[0] ""
 "<strong>%(assignments_float)s heure</strong> %(v_assignment)s dans des "
 "domaines clés"
 msgstr[1] ""
-"<strong>%(assignments_float)s heure</strong> %(v_assignment)s dans des "
+"<strong>%(assignments_float)s heures</strong> %(v_assignment_pl)s dans des "
 "domaines clés"
 msgstr[2] ""
 "<strong>%(assignments_float)s heures</strong> %(v_assignment_pl)s dans des "
@@ -6653,18 +6654,18 @@ msgstr[0] ""
 "<strong>%(assignments_float)s</strong> %(v_assignment)s dans des domaines "
 "clés"
 msgstr[1] ""
-"<strong>%(assignments_float)s</strong> %(v_assignment)s dans des domaines "
-"clés"
+"<strong>%(assignments_float)s</strong> %(v_assignment_pl)s dans des domaines"
+" clés"
 msgstr[2] ""
-"<strong>%(assignments_float)s</strong> %(v_assignment_pl)s dans des domaines "
-"clés"
+"<strong>%(assignments_float)s</strong> %(v_assignment_pl)s dans des domaines"
+" clés"
 
 #: juntagrico/templates/juntagrico/snippets/subscription/type.html:90
 #, python-format
 msgid "<strong>%(shares)s</strong> %(v_share)s"
 msgid_plural "<strong>%(shares)s</strong> %(v_share_pl)s"
 msgstr[0] "<strong>%(shares)s</strong> %(v_share)s"
-msgstr[1] "<strong>%(shares)s</strong> %(v_share)s"
+msgstr[1] "<strong>%(shares)s</strong> %(v_share_pl)s"
 msgstr[2] "<strong>%(shares)s</strong> %(v_share_pl)s"
 
 #: juntagrico/templates/juntagrico/snippets/subscription/type.html:102
@@ -6755,8 +6756,7 @@ msgstr ""
 msgid ""
 "Ohne %(v_subscription)s bezahlst du einen Jahresbeitrag von %(base_fee)s."
 msgstr ""
-"Les %(v_member_type_pl)s sans %(v_subscription)s paient une cotisation "
-"annuelle de %(base_fee)s %(c_currency)s"
+"Sans %(v_subscription)s, tu paies une cotisation annuelle de %(base_fee)s."
 
 #: juntagrico/templates/juntagrico/subscription/create/select_depot.html:10
 #, python-format
@@ -6788,13 +6788,13 @@ msgid_plural ""
 "%(count)s %(v_share_pl)s."
 msgstr[0] ""
 "Pour les composants %(v_subscription)s que tu as sélectionnés, tu as besoin "
-"au total de %(st)s %(v_share_pl)s. Tu peux bien sûr en acheter davantage."
+"au total de %(count)s %(v_share)s."
 msgstr[1] ""
 "Pour les composants %(v_subscription)s que tu as sélectionnés, tu as besoin "
-"au total de %(st)s %(v_share_pl)s. Tu peux bien sûr en acheter davantage."
+"au total de %(count)s %(v_share_pl)s."
 msgstr[2] ""
 "Pour les composants %(v_subscription)s que tu as sélectionnés, tu as besoin "
-"au total de %(st)s %(v_share_pl)s. Tu peux bien sûr en acheter davantage."
+"au total de %(count)s %(v_share_pl)s."
 
 #: juntagrico/templates/juntagrico/subscription/create/select_shares.html:34
 #, python-format
@@ -6816,9 +6816,7 @@ msgstr[2] ""
 #: juntagrico/templates/juntagrico/subscription/create/select_shares.html:57
 #, python-format
 msgid "Du kannst natürlich noch mehr %(v_share_pl)s erwerben."
-msgstr ""
-"Répartis les %(sr)s %(v_share_pl)s restantes nécessaires entre toi et tes "
-"%(v_co_member_pl)s."
+msgstr "Tu peux bien sûr acquérir davantage de %(v_share_pl)s."
 
 #: juntagrico/templates/juntagrico/subscription/create/select_start_date.html:6
 msgid "Wähle dein Startdatum"
@@ -7319,8 +7317,7 @@ msgid ""
 "Bitte überweise %(sc)s Mal den Betrag von %(c_share_price)s auf das folgende "
 "Konto"
 msgstr ""
-"Verse %(sc)s fois le montant de %(c_currency)s %(c_share_price)s sur le "
-"compte suivant"
+"Verse %(sc)s fois le montant de %(c_share_price)s sur le compte suivant"
 
 #: juntagrico/templates/mails/member/share_created.txt:27
 #, python-format
@@ -7442,7 +7439,7 @@ msgstr "Tu es inscrit·e à cette mission."
 msgid "Zusammen mit einer weiteren Person."
 msgid_plural "Zusammen mit %(a)s weiteren Personen."
 msgstr[0] "Avec une autre personne."
-msgstr[1] "Avec une autre personne."
+msgstr[1] "Avec %(a)s autres personnes."
 msgstr[2] "Avec %(a)s autres personnes."
 
 #: juntagrico/templates/messages/job_canceled.html:4
@@ -7831,9 +7828,9 @@ msgstr "Quitter {subscription}"
 #, python-brace-format
 msgid "{num} {share} gekündigt"
 msgid_plural "{num} {shares} gekündigt"
-msgstr[0] "{} résilié·e"
-msgstr[1] "{} résilié·e"
-msgstr[2] "{} résilié·e"
+msgstr[0] "{num} {share} résilié·e"
+msgstr[1] "{num} {shares} résilié·e·s"
+msgstr[2] "{num} {shares} résilié·e·s"
 
 #: juntagrico/views/email.py:36
 #, python-brace-format
@@ -7936,7 +7933,7 @@ msgstr "{membership} résiliée et désactivée avec succès."
 #: juntagrico/views/manage.py:227
 #, python-brace-format
 msgid "{membership} erfolgreich gekündigt."
-msgstr "Tous les {members} actifs"
+msgstr "{membership} résiliée avec succès."
 
 #: juntagrico/views/manage.py:242
 #, python-brace-format
