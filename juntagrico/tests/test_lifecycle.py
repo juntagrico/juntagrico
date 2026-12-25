@@ -147,3 +147,27 @@ class SubMembershipOverlapTests(JuntagricoTestCase):
         # waiting and active subscription
         self.assertOverlap((d(2025, 1, 1), None), (None, None), overlaps=False)
         self.assertOverlap((None, None), (d(2026, 1, 1), None), overlaps=False)
+
+
+class MemberDeactivationTests(JuntagricoTestCase):
+    def setUp(self):
+        self.account = self.create_member('former_admin@email.email')
+        self.end = datetime.date.today() + datetime.timedelta(days=10)
+        self.sub = self.create_sub_now(self.depot)
+        self.account.join_subscription(self.sub, True)
+
+    def testWithSubscriptionEndingByThen(self):
+        self.sub.cancellation_date = datetime.date.today()
+        self.sub.deactivation_date = self.end
+        self.sub.save()
+        self.account.deactivation_date = self.end
+        self.account.save()
+
+    def testWithSubscriptionEndingLater(self):
+        self.sub.cancellation_date = datetime.date.today()
+        self.sub.deactivation_date = self.end + datetime.timedelta(days=1)
+        self.sub.save()
+        self.account.deactivation_date = self.end
+        with self.assertRaises(ValidationError) as context:
+            self.account.save()
+        self.assertEqual(context.exception.code, 'is_primary_member')
