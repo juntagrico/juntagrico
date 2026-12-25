@@ -7410,6 +7410,10 @@ msgstr ""
 msgid "Dezember"
 msgstr ""
 
+#: juntagrico/views/account.py:16
+msgid "Deine Kündigung ist bereits eingereicht."
+msgstr ""
+
 #: juntagrico/views/account.py:21
 #, python-brace-format
 msgid "{subscription} verlassen"

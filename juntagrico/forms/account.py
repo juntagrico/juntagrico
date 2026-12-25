@@ -155,6 +155,10 @@ class CancellationForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.canceled:
+            # account can only be canceled once
+            del self.fields['account']
+
         self.primary_subscriptions = self.instance.subscription_primary.not_terminated()
         for subscription in self.primary_subscriptions:
             self.fields[f'primary_subscription_{subscription.id}'] = CancellationField(
@@ -235,6 +239,14 @@ class CancellationForm(forms.ModelForm):
         else:
             del self.fields['activity_areas']
         self.helper = FormHelper()
+
+    @property
+    def nothing_to_cancel(self):
+        return not (
+            self.primary_subscriptions
+            or self.co_memberships
+            or any(field in self.fields for field in ('membership', 'shares', 'account'))
+        )
 
     def get_primary_subscriptions_and_fields(self):
         for subscription in self.primary_subscriptions:
@@ -424,7 +436,7 @@ class CancellationForm(forms.ModelForm):
                 summary['share'] = cancel_shares
 
         # cancel account
-        if self.cleaned_data['account'] is False:
+        if self.cleaned_data.get('account') is False:
             self.instance.cancel()
             adminnotification.member_canceled(self.instance, comment)
             signals.canceled.send(Member, instance=self.instance, message=comment)  # backwards compatibility

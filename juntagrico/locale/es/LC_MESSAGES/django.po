@@ -8837,6 +8837,10 @@ msgstr "Noviembre"
 msgid "Dezember"
 msgstr "Diciembre"
 
+#: juntagrico/views/account.py:16
+msgid "Deine Kündigung ist bereits eingereicht."
+msgstr "Tu cancelación ya ha sido enviada."
+
 #: juntagrico/views/account.py:21
 #, fuzzy, python-brace-format
 #| msgid "%(v_subscription)s verlassen"
