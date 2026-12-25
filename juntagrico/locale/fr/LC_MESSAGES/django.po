@@ -7822,6 +7822,10 @@ msgstr "Novembre"
 msgid "Dezember"
 msgstr "Décembre"
 
+#: juntagrico/views/account.py:16
+msgid "Deine Kündigung ist bereits eingereicht."
+msgstr "Ta résiliation a déjà été soumise."
+
 #: juntagrico/views/account.py:21
 #, python-brace-format
 msgid "{subscription} verlassen"
