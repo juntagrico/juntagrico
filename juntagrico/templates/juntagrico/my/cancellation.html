@@ -101,27 +101,29 @@
 
         <div class="mb-5">
             <h4>{% blocktrans %}Abschluss{% endblocktrans %}</h4>
-            <div class="payback-details">
-                <p>
-                    {% blocktrans %}
-                        Bankkonto für die allfällige Rückzahlungen:
-                    {% endblocktrans %}
-                </p>
-                {{ form.iban|as_crispy_field }}
-                <h5>
-                    {% blocktrans trimmed %}
-                        Begünstigte:r:
-                    {% endblocktrans %}
-                </h5>
-                <p>
-                    <strong>{{ form.instance }}</strong>
-                </p>
-                <div class="row">
-                    <div class="col-md-4">{{ form.addr_street|as_crispy_field }}</div>
-                    <div class="col-md-4">{{ form.addr_zipcode|as_crispy_field }}</div>
-                    <div class="col-md-4">{{ form.addr_location|as_crispy_field }}</div>
+            {% if form.shares %}
+                <div class="payback-details">
+                    <p>
+                        {% blocktrans %}
+                            Bankkonto für die allfällige Rückzahlungen:
+                        {% endblocktrans %}
+                    </p>
+                    {{ form.iban|as_crispy_field }}
+                    <h5>
+                        {% blocktrans trimmed %}
+                            Begünstigte:r:
+                        {% endblocktrans %}
+                    </h5>
+                    <p>
+                        <strong>{{ form.instance }}</strong>
+                    </p>
+                    <div class="row">
+                        <div class="col-md-4">{{ form.addr_street|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.addr_zipcode|as_crispy_field }}</div>
+                        <div class="col-md-4">{{ form.addr_location|as_crispy_field }}</div>
+                    </div>
                 </div>
-            </div>
+            {% endif %}
 
             {{ form.cancellation_comment|as_crispy_field }}
             <input type="submit" name="submit"
