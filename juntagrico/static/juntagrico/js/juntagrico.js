@@ -1,9 +1,32 @@
+/**
+ * SearchBuilder compares numbers wrongly, if the decimal symbol isn't a point, e.g. 87,5% is read as 875.
+ * This makes all its number conditions accept decimal comma and point, in the table and in the search input.
+ * Can be removed once this is fixed: https://github.com/DataTables/SearchBuilder/issues/30
+ */
+function fix_search_builder_decimals(criteria_class) {
+    // Remove units and all but the last separator. Then use point as decimal symbol. Empty values stay empty.
+    const normalize = (value) => typeof value === 'string'
+        ? value.replace(/[^0-9.,-]/g, '').replace(/[.,](?=.*[.,])/g, '').replace(',', '.')
+        : value
+    for (const conditions of [criteria_class.numConditions, criteria_class.numFmtConditions]) {
+        for (const condition of Object.values(conditions)) {
+            const search = condition.search
+            condition.search = (value, input, criteria) => search(
+                normalize(value), input.map(normalize), Object.create(criteria, {parseNumber: {value: Number}})
+            )
+        }
+    }
+}
+
 // Datatables
 $(function () {
     if ($.fn.dataTable) {
         if ($.fn.dataTable.Buttons) {
             // Show buttons separately (with gap) instead of a joined bootstrap btn-group.
             $.fn.dataTable.Buttons.defaults.dom.container.className = 'dt-buttons d-flex flex-wrap gap-1 justify-content-center justify-content-md-start'
+        }
+        if ($.fn.dataTable.Criteria) {
+            fix_search_builder_decimals($.fn.dataTable.Criteria)
         }
         $.extend($.fn.dataTable.defaults, {
             responsive: true,
