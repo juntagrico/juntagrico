@@ -146,7 +146,10 @@ class ShareCancelTests(ShareTestCase):
         self.assertEqual(share.termination_date, None)
 
     def testUnifiedCancellation(self):
-        self.assertGet(reverse('cancel'), 200)
+        response = self.assertGet(reverse('cancel'), 200)
+        self.assertContains(response, 'payback-details')
+        for field in ('iban', 'addr_street', 'addr_zipcode', 'addr_location'):
+            self.assertTrue(response.context['form'].fields[field].required)
         before = self.member.usable_shares.count()
         data = {
             'activity_areas': [self.area.id],

@@ -34,6 +34,22 @@ class AccountTests(JuntagricoTestCase):
             Permission.objects.get(codename='notified_on_member_cancellation'),
         )
 
+    def testCancelWithoutUsableShares(self):
+        for member in (self.member_without_shares, self.member_with_canceled_share):
+            with self.subTest(member=member.pk):
+                response = self.assertGet(reverse('cancel'), member=member)
+                self.assertNotContains(response, 'payback-details')
+                for field in ('iban', 'addr_street', 'addr_zipcode', 'addr_location'):
+                    self.assertNotIn(field, response.context['form'].fields)
+
+    def testCancelWithoutSharesKeepsAddress(self):
+        member = self.member_without_shares
+        address = member.addr_street, member.addr_zipcode, member.addr_location
+        self.assertPost(reverse('cancel'), data={'account': False}, code=302, member=member)
+        member.refresh_from_db()
+        self.assertTrue(member.canceled)
+        self.assertEqual((member.addr_street, member.addr_zipcode, member.addr_location), address)
+
     def testCancelAccountPost(self):
         data = {
             'account': False,

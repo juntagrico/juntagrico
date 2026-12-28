@@ -230,7 +230,11 @@ class CancellationForm(forms.ModelForm):
         except ValueError:
             payment_details_required = True
         for field in ('iban', 'addr_street', 'addr_zipcode', 'addr_location'):
-            self.fields[field].required = payment_details_required
+            if 'shares' in self.fields:
+                self.fields[field].required = payment_details_required
+            else:
+                # Omitted ModelForm fields must not clear the member's saved details.
+                del self.fields[field]
 
         areas = self.instance.areas.all()
         if areas.exists():
