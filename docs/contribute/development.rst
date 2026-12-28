@@ -20,10 +20,11 @@ easily install Python via the command line.
 .. code:: bash
 
    # Under Linux, e.g Debian based distribution
-   sudo apt update && sudo apt install python3 python3-pip git
+   sudo apt update && sudo apt install python3 python3-pip git gettext
 
    # Under mac with homebrew
-   brew install python3 git
+   brew install python3 git gettext
+   export PATH="$(brew --prefix gettext)/bin:$PATH"
 
 With the basic dependencies installed we can clone the repository and setup
 the project.
@@ -58,6 +59,19 @@ Configure and run
    python -m manage runserver 8000
 
 you can now open http://localhost:8000 in your browser.
+
+Translations
+^^^^^^^^^^^^
+
+Translation source files (``.po``) are kept in Git; compiled ``.mo`` files are generated when needed and ignored.
+GNU gettext tools, including ``msgfmt``, are required to compile translations. Compile them before running the application:
+
+.. code:: bash
+
+   python -m manage compilemessages -i ".venv*/**" -i "build/**"
+
+To update the source catalogs as well, run ``./make_language.sh``; it runs both ``makemessages`` and ``compilemessages``.
+Release builds compile the catalogs before packaging.
 
 Debug
 ^^^^^
