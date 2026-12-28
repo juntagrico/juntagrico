@@ -2,6 +2,7 @@ import datetime
 
 from django.conf import settings
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ValidationError
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
@@ -33,6 +34,8 @@ class AccountTests(JuntagricoTestCase):
         cls.admin.user.user_permissions.add(
             Permission.objects.get(codename='notified_on_member_cancellation'),
         )
+        cls.set_up_depots()
+        cls.set_up_sub_types()
 
     def testCancelWithoutUsableShares(self):
         for member in (self.member_without_shares, self.member_with_canceled_share):
@@ -119,6 +122,26 @@ class AccountTests(JuntagricoTestCase):
         )
         account.refresh_from_db()
         self.assertTrue(account.inactive, f'{account} {account.email}')
+
+    def _create_canceled_primary_member(self, subscription_end):
+        account = self.create_member('former_admin@email.email')
+        account.cancellation_date = datetime.date.today()
+        account.save()
+        sub = self.create_sub_now(self.depot)
+        account.join_subscription(sub, True)
+        sub.cancellation_date = datetime.date.today()
+        sub.deactivation_date = subscription_end
+        sub.save()
+        return account
+
+    def testDeactivateAccountWithSubscriptionEndingByThen(self):
+        self._testDeactivateAccount(self._create_canceled_primary_member(datetime.date.today()))
+
+    def testDeactivateAccountWithSubscriptionEndingLaterFails(self):
+        account = self._create_canceled_primary_member(datetime.date.today() + datetime.timedelta(days=1))
+        with self.assertRaises(ValidationError) as context:
+            self._testDeactivateAccount(account)
+        self.assertEqual(context.exception.code, 'is_primary_member')
 
 
 class AccountOverviewTests(JuntagricoTestCaseWithShares):
