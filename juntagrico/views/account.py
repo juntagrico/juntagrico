@@ -11,8 +11,12 @@ from juntagrico.util.temporal import next_membership_end_date
 @login_required
 def cancellation(request):
     account = request.user.member
+    form = CancellationForm(request.POST if request.method == 'POST' else None, instance=account)
+    if form.nothing_to_cancel:
+        messages.info(request, _('Deine Kündigung ist bereits eingereicht.'))
+        return redirect('subscription-landing')
+
     if request.method == 'POST':
-        form = CancellationForm(request.POST, instance=account)
         if form.is_valid():
             summary = form.save()
             if summary['subscription']:
@@ -38,8 +42,6 @@ def cancellation(request):
                 messages.success(request, _('{account} gekündigt').format(account=Config.vocabulary('account')))
 
             return redirect('subscription-landing')
-    else:
-        form = CancellationForm(instance=account)
 
     return render(request, 'juntagrico/my/cancellation.html', {
         'form': form,

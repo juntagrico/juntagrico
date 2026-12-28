@@ -46,6 +46,40 @@ class AccountTests(JuntagricoTestCase):
         self.assertTrue(self.member_without_shares.canceled)
         self._testDeactivateAccount(self.member_without_shares)
 
+    def testCancelAccountTwice(self):
+        member = self.member_without_shares
+        # button is available while the account can still be canceled
+        self.assertContains(self.assertGet(reverse('subscription-landing'), member=member), reverse('cancel'))
+        self.assertPost(reverse('cancel'), code=302, member=member, data={
+            'account': False,
+            'cancellation_comment': 'a personal message',
+        })
+        self.assertEqual(len(mail.outbox), 1)
+        # submitting the form again has no effect
+        self.assertPost(reverse('cancel'), code=302, member=member, data={
+            'account': False,
+            'cancellation_comment': '',
+        })
+        self.assertEqual(len(mail.outbox), 1)
+        member.refresh_from_db()
+        self.assertEqual(member.cancellation_comment, 'a personal message')
+        # button is gone and form is not offered again
+        self.assertNotContains(self.assertGet(reverse('subscription-landing'), member=member), reverse('cancel'))
+        self.assertGet(reverse('cancel'), code=302, member=member)
+
+    def testCancelMembershipOfCanceledAccount(self):
+        # account was canceled before, but something else can still be canceled
+        self.member_without_membership.cancel()
+        self.create_membership(self.member_without_membership)
+        response = self.assertGet(reverse('cancel'), member=self.member_without_membership)
+        self.assertNotIn('account', response.context['form'].fields)
+        self.assertPost(reverse('cancel'), code=302, member=self.member_without_membership, data={
+            'membership': False,
+            'account': False,
+        })
+        self.assertTrue(self.member_without_membership.memberships.first().canceled)
+        self.assertEqual(len(mail.outbox), 0)  # no further notification for the account
+
     def testCancelAccountFails(self):
         # can't cancel account until other entities are canceled
         response = self.assertPost(reverse('cancel'), code=200, data={

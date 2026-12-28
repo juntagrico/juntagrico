@@ -8167,6 +8167,10 @@ msgstr "November"
 msgid "Dezember"
 msgstr "December"
 
+#: juntagrico/views/account.py:16
+msgid "Deine Kündigung ist bereits eingereicht."
+msgstr "Your cancellation has already been submitted."
+
 #: juntagrico/views/account.py:21
 #, fuzzy, python-brace-format
 #| msgid "%(v_subscription)s ändern"
