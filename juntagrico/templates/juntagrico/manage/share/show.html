@@ -93,7 +93,7 @@
             {% block entries %}
                 {% for share in object_list %}
                     <tr>
-                        <td data-order="{{ job.identifier }}">
+                        <td data-order="{{ share.identifier }}">
                             {% include './snippets/display_linked.html' %}
                         </td>
                         <td>
@@ -112,7 +112,7 @@
                             <td>
                                 {{ share.booking_date|date:"Y-m-d" }}
                             </td>
-                            <td>
+                            <td data-order="{{ share.cancelled_date|date:"Y-m-d" }}">
                                 <div class="d-none share_id{% if not share.cancelled_date %} cancellable{% endif %}">
                                     {{ share.id }}{# spaces are required here #}
                                 </div>

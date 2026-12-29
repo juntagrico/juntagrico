@@ -114,7 +114,7 @@
             {% block entries %}
                 {% for share in object_list %}
                     <tr>
-                        <td data-order="{{ job.identifier }}">
+                        <td data-order="{{ share.identifier }}">
                             {% include './snippets/display_linked.html' %}
                         </td>
                         <td>
