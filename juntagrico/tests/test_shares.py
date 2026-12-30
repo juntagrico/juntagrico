@@ -283,6 +283,24 @@ class ShareManageTests(ShareTestCase):
         self.assertGet(reverse('manage-share'), 200, member=self.admin)
         self.assertGet(reverse('manage-share'), 403, member=self.member2)
 
+    def testShareListSortValues(self):
+        self.share1.number = 987
+        self.share1.save()
+        Share.objects.filter(pk=self.share2.pk).update(cancelled_date='2025-08-10')
+        response = self.assertGet(reverse('manage-share'))
+        # sort by displayed number, not by id
+        self.assertContains(response, '<td data-order="987">')
+        self.assertContains(response, f'<td data-order="{self.share2.pk}">')
+        # sort by cancellation date, not by the hidden id in the cell
+        self.assertContains(response, '<td data-order="">')
+        self.assertContains(response, '<td data-order="2025-08-10">')
+        # same share column in the other lists
+        response = self.assertGet(reverse('manage-share-by-account', args=[self.share1.member.pk]))
+        self.assertContains(response, '<td data-order="987">')
+        unpaid_share = Share.objects.create(member=self.member2, number=986)
+        response = self.assertGet(reverse('manage-share-unpaid'))
+        self.assertContains(response, f'<td data-order="{unpaid_share.number}">')
+
     def testCancelShareForMember(self):
         # member2 can't cancel shares
         self.assertPost(

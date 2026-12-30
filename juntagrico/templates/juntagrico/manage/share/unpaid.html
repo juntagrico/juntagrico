@@ -51,7 +51,7 @@
     {% for member, shares in shares_list %}
         {% for share in shares %}
             <tr>
-                <td data-order="{{ job.identifier }}">
+                <td data-order="{{ share.identifier }}">
                     {% include './snippets/display_linked.html' %}
                 </td>
                 <td>
