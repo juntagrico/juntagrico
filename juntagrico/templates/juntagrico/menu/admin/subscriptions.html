@@ -4,11 +4,11 @@
 {% load i18n %}
 {% if perms.juntagrico.change_subscription or perms.juntagrico.can_filter_subscriptions%}
     <li class="nav-item">
-        <a class="nav-link {% if 'manage-sub' not in request.resolver_match.url_name %} collapsed{% endif %}" data-toggle="collapse" href="#subman">
+        <a class="nav-link {% if 'manage-sub' not in request.resolver_match.url_name and request.resolver_match.url_name != 'future' %} collapsed{% endif %}" data-toggle="collapse" href="#subman">
             <i class="bi bi-caret-down turn"></i>
             {% blocktrans %}{{ v_subscription_pl }}{% endblocktrans %}
         </a>
-        <div class="collapse {% if 'manage-sub' in request.resolver_match.url_name %} show{% endif %}" id="subman">
+        <div class="collapse {% if 'manage-sub' in request.resolver_match.url_name or request.resolver_match.url_name == 'future' %} show{% endif %}" id="subman">
             <ul class="nav flex-column subadmin-menu">
                 {% block sub %}
                     {% if perms.juntagrico.can_filter_subscriptions or perms.juntagrico.change_subscription %}

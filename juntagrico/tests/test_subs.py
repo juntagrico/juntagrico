@@ -1,4 +1,5 @@
 import datetime
+import re
 
 from django.conf import settings
 from django.contrib.auth.models import Permission
@@ -245,6 +246,16 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
             ))
         self.assertGreater(lines[str(self.bundle)]['now'], 0)
         self.assertEqual(lines[str(self.unused_bundle)]['now'], 0)
+
+    def testSubscriptionMenuOpen(self):
+        # subscription menu is expanded on the pages it links to, and collapsed elsewhere
+        for url_name, is_open in (('future', True), ('manage-sub-pending', True), ('manage-member-active', False)):
+            with self.subTest(url_name=url_name):
+                content = self.assertGet(reverse(url_name)).content.decode()
+                toggle = re.search(r'<a class="([^"]*)"[^>]*href="#subman"', content)
+                menu = re.search(r'<div class="([^"]*)" id="subman"', content)
+                self.assertEqual('collapsed' not in toggle[1].split(), is_open)
+                self.assertEqual('show' in menu[1].split(), is_open)
 
     def testFutureReadPermission(self):
         # read permissions are enough to see the future view
