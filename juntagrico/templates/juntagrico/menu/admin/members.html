@@ -2,7 +2,7 @@
 {% load i18n %}
 {% if perms.juntagrico.view_member or perms.juntagrico.change_member or perms.juntagrico.can_filter_members %}
     <li class="nav-item">
-        <a class="nav-link{% if 'manage-member-' not in request.resolver_match.url_name %} collapsed{% endif %}" data-toggle="collapse" href="#memberman">
+        <a class="nav-link{% if 'manage-member-' not in request.resolver_match.url_name and 'manage-account' not in request.resolver_match.url_name %} collapsed{% endif %}" data-toggle="collapse" href="#memberman">
             <i class="bi bi-caret-down turn"></i>
             {% blocktrans %}{{ v_member_pl }}{% endblocktrans %}
         </a>

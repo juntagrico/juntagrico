@@ -1,4 +1,5 @@
 import datetime
+import re
 
 from django.urls import reverse
 
@@ -86,6 +87,18 @@ class ManageListTests(JuntagricoTestCase):
         self.assertIn(self.member3, objects)
         # member2 has no access
         self.assertGet(reverse('manage-account-no-membership'), member=self.member2, code=403)
+
+    def testMemberMenuOpen(self):
+        # toggle state of the member menu must match whether the menu is expanded
+        for url_name, is_open in (
+            ('manage-member-active', True), ('manage-account-no-membership', True), ('manage-sub-recent', False)
+        ):
+            with self.subTest(url_name=url_name):
+                content = self.assertGet(reverse(url_name)).content.decode()
+                toggle = re.search(r'<a class="([^"]*)"[^>]*href="#memberman"', content)
+                menu = re.search(r'<div class="([^"]*)" id="memberman"', content)
+                self.assertEqual('collapsed' not in toggle[1].split(), is_open)
+                self.assertEqual('show' in menu[1].split(), is_open)
 
     def testAreaMember(self):
         url = reverse('manage-area-member', args=[self.area.pk])
