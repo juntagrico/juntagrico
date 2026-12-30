@@ -36,7 +36,7 @@ def check_member_consistency(instance):
                 )),
                 code='has_shares'
             )
-        if instance.subscription_primary.exists():
+        if instance.subscription_primary.waiting_or_active(instance.deactivation_date).exists():
             raise ValidationError(
                 capfirst(_('{this_account} ist noch Verwalter:in von 1 {subscription}').format(
                     this_account=Config.vocabulary('this_account'),
