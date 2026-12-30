@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
+from django.utils.formats import get_format
 from django.views.decorators.http import require_POST
 
 from juntagrico.dao.deliverydao import DeliveryDao
@@ -242,4 +243,6 @@ def cookies(request):
 
 
 def i18njs(request):
-    return render(request, 'js/i18n.js', {}, content_type='application/javascript')
+    return render(request, 'js/i18n.js', {
+        'thousand_separator': get_format('THOUSAND_SEPARATOR'),
+    }, content_type='application/javascript')

@@ -11,6 +11,7 @@ var email_copy_string = "{% trans "E-Mails kopieren" %}";
 var email_copied_string = "{% trans "E-Mails kopiert" %}";
 var dt_language = {
     decimal: "{{ 0.0 }}"[1], {# let django render this as float to take the decimal symbol from here #}
+    thousands: "{{ thousand_separator|escapejs }}",
     search: "<i class=\"bi bi-search\"></i> {% trans "Suchen: " %}",
     emptyTable: "{% trans "Keine Daten verfügbar" %}",
     zeroRecords: "{% trans "Keine passenden Einträge gefunden" %}",
