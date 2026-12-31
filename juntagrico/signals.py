@@ -20,6 +20,7 @@ sub_created = Signal()
 sub_activated = Signal()
 sub_deactivated = Signal()
 sub_canceled = Signal()
+sub_depot_changed = Signal()
 depot_changed = Signal()
 depot_change_confirmed = Signal()
 

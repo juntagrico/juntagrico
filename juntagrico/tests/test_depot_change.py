@@ -7,6 +7,8 @@ from django.urls import reverse
 
 from . import JuntagricoTestCase
 from ..entity.member import SubscriptionMembership
+from ..entity.subs import Subscription
+from ..signals import sub_depot_changed
 
 MARKER = 'DEPOT-ACCESS-MARKER-0001'
 
@@ -123,3 +125,87 @@ class DepotChangeTests(JuntagricoTestCase):
         self.assertIsNone(self.another_sub.future_depot)
         self.assertEqual(mail.outbox.pop(0).subject, 'Juntagrico - Depot geändert')  # member depot changed notification
         self.assertEqual(mail.outbox.pop(0).subject, 'Juntagrico - Neue Depot-Liste generiert')  # Admin notification on list generation
+
+
+class SubDepotChangedSignalTests(JuntagricoTestCase):
+    """sub_depot_changed is sent on any change of depot or future depot"""
+
+    def setUp(self):
+        super().setUp()
+        self.received = []
+        sub_depot_changed.connect(self.receiver, sender=Subscription)
+        self.addCleanup(sub_depot_changed.disconnect, self.receiver, sender=Subscription)
+
+    def receiver(self, sender, instance, old_depot, old_future_depot, **kwargs):
+        stored = Subscription.objects.get(pk=instance.pk)
+        self.received.append((old_depot, old_future_depot, stored.depot, stored.future_depot))
+
+    def change_in_admin(self, depot, future_depot=None):
+        sub = self.create_sub_now(self.depot, [self.sub_type3])  # doesn't require shares
+        self.member4.join_subscription(sub, True)
+        today = datetime.date.today().strftime('%d.%m.%Y')
+        data = {
+            'primary_member': self.member4.pk,
+            'depot': depot.pk,
+            'future_depot': future_depot.pk if future_depot else '',
+            'start_date': '01.01.2018',
+            'activation_date': today,
+            'subscriptionmembership_set-TOTAL_FORMS': 1,
+            'subscriptionmembership_set-INITIAL_FORMS': 1,
+            'subscriptionmembership_set-0-id': sub.subscriptionmembership_set.get().pk,
+            'subscriptionmembership_set-0-subscription': sub.pk,
+            'subscriptionmembership_set-0-member': self.member4.pk,
+            'subscriptionmembership_set-0-join_date': today,
+            'parts-TOTAL_FORMS': 1,
+            'parts-INITIAL_FORMS': 1,
+            'parts-0-id': sub.parts.get().pk,
+            'parts-0-subscription': sub.pk,
+            'parts-0-activation_date': today,
+            'parts-0-type': sub.parts.get().type.pk,
+            'surcharges-TOTAL_FORMS': 0,
+            'surcharges-INITIAL_FORMS': 0,
+            'absences-TOTAL_FORMS': 0,
+            'absences-INITIAL_FORMS': 0,
+        }
+        url = reverse('admin:juntagrico_subscription_change', args=[sub.pk])
+        self.assertPost(url, data, member=self.admin, code=302)
+
+    def test_admin_changes_depot(self):
+        self.change_in_admin(self.depot2)
+        self.assertEqual(self.received, [(self.depot, None, self.depot2, None)])
+
+    def test_admin_changes_future_depot(self):
+        self.change_in_admin(self.depot, self.depot2)
+        self.assertEqual(self.received, [(self.depot, None, self.depot, self.depot2)])
+
+    def test_admin_saves_without_depot_change(self):
+        self.change_in_admin(self.depot)
+        self.assertEqual(self.received, [])
+
+    def test_member_requests_change(self):
+        self.assertPost(reverse('depot-change', args=[self.sub.pk]), {'depot': self.depot2.pk})
+        self.assertEqual(self.received, [(self.depot, None, self.depot, self.depot2)])
+
+    def test_activate_future_depot(self):
+        self.sub.future_depot = self.depot2
+        self.sub.save()
+        self.received.clear()
+        self.sub.activate_future_depot()
+        self.assertEqual(self.received, [(self.depot, self.depot2, self.depot2, None)])
+
+    def test_not_sent_on_creation(self):
+        sub = Subscription(start_date=self.sub.start_date)
+        sub.depot = self.depot
+        sub.save()
+        self.assertEqual(self.received, [])
+
+    def test_receiver_can_save_instance(self):
+        def saving_receiver(instance, **kwargs):
+            instance.notes = 'depot changed'
+            instance.save()
+
+        sub_depot_changed.connect(saving_receiver, sender=Subscription)
+        self.addCleanup(sub_depot_changed.disconnect, saving_receiver, sender=Subscription)
+        self.sub.depot = self.depot2
+        self.sub.save()
+        self.assertEqual(self.received, [(self.depot, None, self.depot2, None)])
