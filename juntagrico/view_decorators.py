@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.module_loading import import_string
 
@@ -109,6 +110,15 @@ def requires_permission_to_contact(func):
         # check if user can contact members
         return hasattr(user, 'member') and user.member.can_contact()
     return user_passes_test(check_perms_to_contact)(func)
+
+
+def requires_memberships_enabled(view):
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not Config.membership('enable'):
+            raise Http404
+        return view(request, *args, **kwargs)
+    return wrapper
 
 
 def using_change_date(view):

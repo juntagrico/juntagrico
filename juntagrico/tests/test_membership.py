@@ -233,6 +233,15 @@ class MembershipAdminTests(JuntagricoTestCase):
     def testMembershipManageInactive(self):
         self.assertGet(reverse('manage-membership-archive'), 200)
 
+    @override_settings(MEMBERSHIP={'enable': False})
+    def testMembershipManageDisabled(self):
+        for name in ['requested', 'active', 'canceled', 'archive']:
+            self.assertGet(reverse(f'manage-membership-{name}'), 404)
+        for name in ['activate', 'cancel-deactivate', 'deactivate']:
+            self.assertPost(reverse(f'manage-membership-{name}'), {
+                'membership_ids': self.member_active.memberships.first().id,
+            }, 404)
+
     def testSecondMembership(self):
         membership = Membership.objects.create(account=self.member_inactive)
         membership.activate()

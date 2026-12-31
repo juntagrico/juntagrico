@@ -21,6 +21,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.utils.dateparse import parse_date
+from django.utils.decorators import method_decorator
 from django.utils.safestring import mark_safe
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _, gettext
@@ -49,7 +50,7 @@ from juntagrico.util import return_to_previous_location, temporal
 from juntagrico.util.auth import MultiplePermissionsRequiredMixin
 from juntagrico.util.management_list import get_changedate
 from juntagrico.util.views_admin import date_from_get
-from juntagrico.view_decorators import show_validation_errors, using_change_date
+from juntagrico.view_decorators import requires_memberships_enabled, show_validation_errors, using_change_date
 
 
 class DateRangeMixin:
@@ -188,6 +189,7 @@ def account_notes_edit(request, account_id):
     return redirect('manage-account-single', account_id=account_id)
 
 
+@method_decorator(requires_memberships_enabled, name='dispatch')
 class MembershipView(MultiplePermissionsRequiredMixin, TitledListView):
     permission_required = [['juntagrico.view_membership', 'juntagrico.change_membership']]
     template_name = 'juntagrico/manage/membership/show.html'
@@ -214,6 +216,7 @@ class MembershipActiveView(FormMixin, MembershipView):
         return form_kwargs
 
 
+@requires_memberships_enabled
 @require_POST
 @permission_required('juntagrico.change_membership')
 def membership_cancel_and_deactivate(request):
@@ -243,6 +246,7 @@ class MembershipRequestedView(MembershipView):
     title = _('Beantragte {memberships}').format(memberships=Config.vocabulary('membership_pl'))
 
 
+@requires_memberships_enabled
 @require_POST
 @permission_required('juntagrico.change_membership')
 @using_change_date
@@ -260,6 +264,7 @@ class MembershipCanceledView(MembershipView):
     title = _('Gekündigte {memberships}').format(memberships=Config.vocabulary('membership_pl'))
 
 
+@requires_memberships_enabled
 @require_POST
 @permission_required('juntagrico.change_membership')
 @using_change_date
