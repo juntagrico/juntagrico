@@ -77,10 +77,9 @@ class SubscriptionQuerySet(SubscriptionMembershipQuerySetMixin, SimpleStateModel
         """ includes subscriptions that should receive products on the specified date
         """
         date = date or datetime.date.today()
-        return super().active_on(date).exclude(
-            absences__start_date__lte=date,
-            absences__end_date__gte=date,
-        )
+        # Conditions in exclude() may be satisfied by different absences, while in filter() they apply to the same one.
+        absent = self.model.objects.filter(absences__start_date__lte=date, absences__end_date__gte=date)
+        return super().active_on(date).exclude(pk__in=absent)
 
     def active_on(self, date=None):
         print('Subscription.objects.active_on is deprecated: Use served_on instead')
