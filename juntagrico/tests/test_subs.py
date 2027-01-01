@@ -10,7 +10,7 @@ from django.urls import reverse
 from . import JuntagricoTestCaseWithShares
 from ..entity.member import SubscriptionMembership, Invitee
 from ..entity.membership import Membership
-from ..entity.subs import SubscriptionPart, Subscription
+from ..entity.subs import SubscriptionAbsence, SubscriptionPart, Subscription
 from ..entity.subtypes import SubscriptionType
 
 
@@ -230,6 +230,19 @@ class SubscriptionTests(JuntagricoTestCaseWithShares):
         self.assertGet(reverse('part-deactivate', args=[new_part.pk]), 302)
         new_part.refresh_from_db()
         self.assertTrue(new_part.inactive)
+
+    def testServedOnWithAbsences(self):
+        for start, end in ((1, 7), (21, 28)):
+            SubscriptionAbsence.objects.create(
+                subscription=self.sub,
+                start_date=datetime.date(2027, 3, start),
+                end_date=datetime.date(2027, 3, end),
+            )
+        # not served during each absence, including its first and last day, but served before, between and after them
+        for day, served in ((1, False), (7, False), (8, True), (14, True), (20, True), (21, False), (28, False), (29, True)):
+            with self.subTest(day=day):
+                served_subs = Subscription.objects.served_on(datetime.date(2027, 3, day))
+                self.assertEqual(self.sub in served_subs, served)
 
     def testFuture(self):
         response = self.assertGet(reverse('future'))
