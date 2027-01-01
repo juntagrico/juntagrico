@@ -1,5 +1,6 @@
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import formats, translation
 
 from . import JuntagricoTestCase
 
@@ -29,3 +30,10 @@ class HomeTests(JuntagricoTestCase):
 
     def testUnpaidSharesInfo(self):
         self.assertGet(reverse('info-unpaid-shares'))
+
+    def testJavascriptUsesLocalizedThousandsSeparator(self):
+        with translation.override('en'):
+            separator = formats.get_format('THOUSAND_SEPARATOR')
+            response = self.client.get(reverse('js-i18n'))
+
+        self.assertContains(response, f'thousands: "{separator}"')
