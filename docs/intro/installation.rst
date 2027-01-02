@@ -49,6 +49,23 @@ Install juntagrico, e.g. via :command:`pip`:
 
     $ pip install juntagrico
 
+Install from source
+^^^^^^^^^^^^^^^^^^^
+
+Alternatively, to install the latest source code directly from Git, run:
+
+.. code-block:: bash
+
+    $ pip install git+https://github.com/juntagrico/juntagrico.git
+
+Compiled translation catalogs (``.mo`` files) are not stored in Git. Install GNU gettext, configure the Django project
+to include the desired Juntagrico apps in ``INSTALLED_APPS``, then run Django's ``compilemessages`` command with the
+project's production settings to compile translations for the installed apps:
+
+.. code-block:: bash
+
+    $ python -m manage compilemessages --settings=your_project.settings
+
 
 Update Django Settings
 ^^^^^^^^^^^^^^^^^^^^^^
