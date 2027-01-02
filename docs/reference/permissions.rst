@@ -380,6 +380,18 @@ Also grants access to the future view, which compares the current and future num
 Search Hints:
     * German: filtern
 
+auth.view_user
+^^^^^^^^^^^^^^
+Person sees the list of all active accounts with more rights than a normal member, i.e., staff, superusers,
+area and depot coordinators and users with any permission or group (also groups without permissions), with their rights.
+From the list, the person can email some of them.
+
+Requires:
+    * juntagrico.view_member, juntagrico.change_member or juntagrico.can_filter_members to see the member entry
+
+Search Hints:
+    * German: Verwaltungsrechte, Benutzer
+
 
 Email Permissions
 -----------------
@@ -437,6 +449,17 @@ Requires:
 
 Search Hints:
     * German: Emails versenden
+
+auth.view_user (email)
+^^^^^^^^^^^^^^^^^^^^^^
+Person sees the option in the email form to send mass emails to all active accounts with more rights than a normal
+member (see the list above).
+
+Requires:
+    * juntagrico.can_send_mails
+
+Search Hints:
+    * German: Emails versenden, Verwaltungsrechte
 
 juntagrico.can_use_general_email
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
