@@ -16,6 +16,7 @@ from juntagrico.entity.mailing import MailTemplate
 from juntagrico.entity.member import Member
 from juntagrico.forms.email import EmailForm, RecipientsForm, DepotForm, BaseForm, DepotRecipientsForm, AreaForm, \
     AreaRecipientsForm, JobForm, JobRecipientsForm, MemberForm
+from juntagrico.signals import email_sent
 from juntagrico.util.string import int_array_decompress
 from juntagrico.view_decorators import requires_permission_to_contact
 
@@ -146,6 +147,8 @@ def email_view(request, form_class: type[BaseForm] = EmailForm, initial=None, **
         if form.is_valid():
             try:
                 if form.send():
+                    # a failing receiver must not make it look like the email wasn't sent
+                    email_sent.send_robust(sender=form_class, form=form, user=user)
                     messages.success(request, _('E-Mail(s) gesendet'))
                     return redirect('email-sent')
                 messages.error(request, _('E-Mail(s) konnten nicht gesendet werden.'))

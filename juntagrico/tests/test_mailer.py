@@ -1,5 +1,6 @@
 import threading
-from unittest.mock import patch
+from smtplib import SMTPException
+from unittest.mock import Mock, patch
 
 from django.conf import settings
 from django.core import mail
@@ -9,7 +10,9 @@ from django.test import override_settings, tag, TestCase
 from django.urls import reverse
 
 from . import JuntagricoTestCaseWithShares, JuntagricoTestCase
+from ..forms.email import DepotForm, EmailForm
 from ..mailer import get_emails_by_permission
+from ..signals import email_sent
 from ..util.string import int_array_decompress
 from ..backends.email import BaseBatchEmailBackend
 
@@ -336,6 +339,51 @@ class MailerTests(JuntagricoTestCaseWithShares):
             expected = ['First_name4 Last_name4 <email4@email.org>'] + expected
         self.assertListEqual(sorted(mail.outbox[0].bcc), expected)
         self.assertRedirects(response, reverse('email-sent'))
+
+    def connectEmailSent(self, side_effect=None):
+        receiver = Mock(side_effect=side_effect)
+        receiver.__qualname__ = 'receiver'  # used by django to log exceptions
+        email_sent.connect(receiver)
+        self.addCleanup(email_sent.disconnect, receiver)
+        return receiver
+
+    def testEmailSentSignal(self):
+        receiver = self.connectEmailSent()
+        post_data = {'from_email': 'private', 'subject': 'test'}
+        for url, recipients, form_class in (
+            (reverse('email-write'), {'to_depots': [self.depot.id]}, EmailForm),
+            (reverse('email-to-depot', args=[self.depot.id]), {'to_depot': 'on'}, DepotForm),
+        ):
+            with self.subTest(url=url):
+                receiver.reset_mock()
+                self.assertPost(url, post_data | recipients, code=302, member=self.admin)
+                receiver.assert_called_once()
+                kwargs = receiver.call_args.kwargs
+                self.assertEqual(kwargs['sender'], form_class)
+                self.assertEqual(kwargs['user'], self.admin.user)
+                self.assertEqual(kwargs['form'].cleaned_data['subject'], 'test')
+                self.assertEqual(kwargs['form'].get_from_email(), mail.outbox[-1].from_email)
+                self.assertEqual(kwargs['form'].count_recipients(), len(mail.outbox[-1].bcc))
+
+    def testNoEmailSentSignalIfNothingWasSent(self):
+        receiver = self.connectEmailSent()
+        # invalid form
+        self.assertPost(reverse('email-write'), {'from_email': 'private'}, code=200)
+        # no recipients
+        self.assertPost(reverse('email-write'), {'from_email': 'private', 'subject': 'test'}, code=200)
+        receiver.assert_not_called()
+
+    def testFailingEmailSentReceiver(self):
+        receiver = self.connectEmailSent(side_effect=SMTPException('receiver failed'))
+        with self.assertLogs('django.dispatch', 'ERROR'):
+            response = self.assertPost(reverse('email-write'), {
+                'from_email': 'private',
+                'to_members': [self.member.id],
+                'subject': 'test',
+            }, code=302)
+        receiver.assert_called_once()
+        self.assertRedirects(response, reverse('email-sent'))
+        self.assertEqual(len(mail.outbox), 1)
 
     def testToAll(self):
         post_data = {

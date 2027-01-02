@@ -343,6 +343,26 @@ Arguments:
 
 Default receivers: None
 
+.. _reference-signals-email_sent:
+
+email_sent
+^^^^^^^^^^
+
+Sender: The class of the submitted form, e.g. forms.email.EmailForm or forms.email.DepotForm
+
+Trigger: After an email was sent successfully via the email form.
+With a batch mailer, the signal is sent when the email is handed over to the mailer.
+
+Arguments:
+
+* form: The submitted form instance. Useful are ``form.cleaned_data`` (subject, body and selected recipients),
+  ``form.get_from_email()`` (selected sender) and ``form.count_recipients()``.
+* user: The user who sent the email
+
+Exceptions in receivers are logged and don't affect the user, because the email was already sent.
+
+Default receivers: None
+
 
 Management Command signals
 --------------------------

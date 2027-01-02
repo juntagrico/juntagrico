@@ -348,6 +348,12 @@ class BaseForm(BaseRecipientsForm):
         base = Config.vocabulary('from').format(self.sender.first_name, Config.organisation_name()) + ' <{}>'
         return [(identifier, base.format(email)) for identifier, email in self.sender.all_emails()]
 
+    def get_from_email(self):
+        """
+        :return: selected sender in the form "Name <email>"
+        """
+        return dict(self.fields['from_email'].choices)[self.cleaned_data['from_email']]
+
     def _html_to_text(self, raw_html):
         parser = EmailHtmlParser()
         parser.feed(raw_html)
@@ -374,7 +380,7 @@ class BaseForm(BaseRecipientsForm):
         email = EmailMultiAlternatives(
             self.cleaned_data['subject'],
             text_body,
-            dict(self.fields['from_email'].choices)[self.cleaned_data['from_email']],
+            self.get_from_email(),
             # TODO: if there is only one recipient (besides copy to self) use to field directly.
             bcc=list(self._get_recipients()),
             alternatives=[(html_body, 'text/html')],
