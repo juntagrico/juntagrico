@@ -8,13 +8,31 @@ from django.utils.translation import gettext as _
 from juntagrico.config import Config
 from juntagrico.lifecycle.submembership import check_sub_membership_consistency_ms, check_submembership_parent_dates
 from juntagrico.lifecycle.subpart import check_subpart_parent_dates
-from juntagrico.signals import sub_activated, sub_deactivated, sub_canceled, sub_created
+from juntagrico.signals import sub_activated, sub_deactivated, sub_canceled, sub_created, sub_depot_changed
 from juntagrico.util.lifecycle import handle_activated_deactivated
 
 
 def sub_post_save(sender, instance, created, **kwargs):
     if created:
         sub_created.send(sender=sender, instance=instance)
+    elif not kwargs.get('raw', False):
+        check_depot_changed(sender, instance)
+
+
+def check_depot_changed(sender, instance):
+    old_ids = {field: instance._old[field] for field in ('depot_id', 'future_depot_id')}
+    if all(getattr(instance, field) == old_id for field, old_id in old_ids.items()):
+        return
+    # update old state first, to not send the signal again if a receiver saves the instance
+    instance._old.update({field: getattr(instance, field) for field in old_ids})
+    from juntagrico.entity.depot import Depot
+    depots = Depot.objects.in_bulk([old_id for old_id in old_ids.values() if old_id is not None])
+    sub_depot_changed.send(
+        sender=sender,
+        instance=instance,
+        old_depot=depots.get(old_ids['depot_id']),
+        old_future_depot=depots.get(old_ids['future_depot_id']),
+    )
 
 
 def sub_pre_save(sender, instance, **kwargs):

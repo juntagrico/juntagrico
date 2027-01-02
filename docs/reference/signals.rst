@@ -123,6 +123,23 @@ Default receivers:
 * handle_sub_canceled: Sets cancellation date of all active parts of subscription and deletes the not yet active parts.
 
 
+.. _reference-signals-sub_depot_changed:
+
+sub_depot_changed
+^^^^^^^^^^^^^^^^^
+
+Trigger: An existing subscription has been saved with a changed ``depot`` or ``future_depot``.
+This includes changes made by members, changes in the data management and confirmed depot changes.
+
+Arguments:
+
+* instance: The subscription instance that was changed. Contains the new ``depot`` and ``future_depot``
+* old_depot: Depot of the subscription before the change
+* old_future_depot: Future depot of the subscription before the change. Is None if no depot change was planned
+
+Default receivers: None
+
+
 .. _reference-signals-depot_changed:
 
 depot_changed
