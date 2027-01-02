@@ -10,6 +10,7 @@ from django.urls import reverse, resolve
 from juntagrico.defaults import allow_group, user_queryset, password_validators
 from juntagrico.middleware import view_match, RequirePasswordChangeMiddleware
 from juntagrico.util.redirect import safe_redirect
+from juntagrico.util.users import make_password
 from . import JuntagricoJobTestCase, JuntagricoTestCaseWithShares
 
 
@@ -70,6 +71,20 @@ class PasswordValidationTests(JuntagricoTestCaseWithShares):
         # User should be logged in (redirect), and session flag set
         self.assertEqual(response.status_code, 302)
         self.assertTrue(self.client.session.get('must_change_password'))
+
+    @override_settings(AUTH_PASSWORD_VALIDATORS=password_validators)
+    def test_login_with_initial_password_does_not_set_session_flag(self):
+        """Generated initial passwords satisfy the recommended validators"""
+        response = self.client.post(reverse('login'), {
+            'username': self.member.email,
+            'password': self.member.set_password(),
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertIsNone(self.client.session.get('must_change_password'))
+
+    def test_make_password(self):
+        self.assertRegex(make_password(), r'^[A-HJ-NP-Z2-9]{12}$')
+        self.assertRegex(make_password(size=20, chars='ab'), r'^[ab]{20}$')
 
     def test_admin_login_with_weak_password_sets_session_flag(self):
         """Admin logins with a weak password should require a password change too."""
