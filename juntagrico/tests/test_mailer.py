@@ -1,3 +1,4 @@
+import datetime
 import threading
 from unittest.mock import patch
 
@@ -9,6 +10,7 @@ from django.test import override_settings, tag, TestCase
 from django.urls import reverse
 
 from . import JuntagricoTestCaseWithShares, JuntagricoTestCase
+from ..entity.subs import SubscriptionAbsence
 from ..mailer import get_emails_by_permission
 from ..util.string import int_array_decompress
 from ..backends.email import BaseBatchEmailBackend
@@ -134,6 +136,13 @@ class DepotMailerTests(JuntagricoTestCaseWithShares):
         self.assertEqual(b'An 4 Personen senden', response.content)
         response = self.assertPost(reverse('email-count-depot-recipients', args=[self.depot.id]), data={
             'to_members': [self.member.id, self.member3.id]
+        })
+        self.assertEqual(b'An 2 Personen senden', response.content)
+        today = datetime.date.today()
+        SubscriptionAbsence.objects.create(subscription=self.sub, start_date=today, end_date=today)
+        response = self.assertGet(reverse('email-count-depot-recipients', args=[self.depot.id]), data={
+            'to_depot': 'on',
+            'exclude_absent_subscriptions': 'on'
         })
         self.assertEqual(b'An 2 Personen senden', response.content)
 
@@ -399,6 +408,51 @@ class MailerTests(JuntagricoTestCaseWithShares):
         post_data['to_depots'] = [self.depot2.id]
         self.assertPost(reverse('email-write'), post_data, code=200)
         self.assertEqual(len(mail.outbox), 0)
+
+    def testExcludeAbsentSubscriptions(self):
+        today = datetime.date.today()
+        SubscriptionAbsence.objects.create(subscription=self.sub, start_date=today, end_date=today)
+        SubscriptionAbsence.objects.create(
+            subscription=self.canceled_sub,
+            start_date=today - datetime.timedelta(days=2),
+            end_date=today - datetime.timedelta(days=1)
+        )
+        SubscriptionAbsence.objects.create(
+            subscription=self.deactivated_sub,
+            start_date=today + datetime.timedelta(days=1),
+            end_date=today + datetime.timedelta(days=2)
+        )
+        post_data = {
+            'from_email': 'private',
+            'to_list': ['all_subscriptions'],
+            'subject': 'test',
+        }
+        self.assertPost(reverse('email-write'), post_data, code=302)
+        self.assertListEqual(sorted(mail.outbox[0].bcc), [
+            'first_name1 last_name1 <email1@email.org>',
+            'first_name3 last_name3 <email3@email.org>',
+            'first_name6 last_name6 <member6@email.org>',
+            'first_name7 last_name7 <member7@email.org>',
+        ])
+        mail.outbox = []
+        post_data['exclude_absent_subscriptions'] = 'on'
+        self.assertPost(reverse('email-write'), post_data, code=302)
+        self.assertListEqual(sorted(mail.outbox[0].bcc), [
+            'first_name6 last_name6 <member6@email.org>',
+            'first_name7 last_name7 <member7@email.org>',
+        ])
+        mail.outbox = []
+        post_data = {
+            'from_email': 'private',
+            'to_depots': [self.depot.id],
+            'exclude_absent_subscriptions': 'on',
+            'subject': 'test',
+        }
+        self.assertPost(reverse('email-write'), post_data, code=302)
+        self.assertListEqual(sorted(mail.outbox[0].bcc), [
+            'first_name6 last_name6 <member6@email.org>',
+            'first_name7 last_name7 <member7@email.org>',
+        ])
 
     @tag('shares')
     def testAllSharesMailSend(self):
