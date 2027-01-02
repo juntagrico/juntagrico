@@ -351,6 +351,47 @@ class MembershipSyncTests(MembershipTests):
         new_membership.refresh_from_db()
         self.assertEqual(new_membership.activation_date, datetime.date(2026, 3, 1))
 
+    def testSyncUnpaidShareAfterPreviousMembership(self):
+        # ordering a share again after the previous membership ended
+        member = self.member_with_old_membership
+        member.share_set.all().delete()
+        new_membership = Membership.objects.create(account=member, activation_date=None)
+        share = Share.objects.create(member=member)
+        new_membership.refresh_from_db()
+        self.assertIsNone(new_membership.activation_date)
+        # paying the share activates the membership
+        share.paid_date = datetime.date(2026, 4, 1)
+        share.save()
+        new_membership.refresh_from_db()
+        self.assertEqual(new_membership.activation_date, datetime.date(2026, 4, 1))
+
+    def testSyncSharePaidOnLastDayOfPreviousMembership(self):
+        member = self.member_with_old_membership
+        member.share_set.all().delete()
+        new_membership = Membership.objects.create(account=member, activation_date=None)
+        self.create_custom_share(member, paid_date='2026-03-19')
+        new_membership.refresh_from_db()
+        self.assertEqual(new_membership.activation_date, datetime.date(2026, 3, 20))
+
+    def testSyncActiveShareWithFutureDeactivation(self):
+        # shares can still be changed while the membership is about to end
+        next_week = datetime.date.today() + datetime.timedelta(days=7)
+        member = self.create_member(
+            'sync_future_deactivation@email.org',
+            {
+                'activation_date': '2026-01-01',
+                'cancellation_date': '2026-02-10',
+                'deactivation_date': next_week,
+            },
+        )
+        share = self.create_custom_share(member, paid_date='2026-01-01')
+        share.refresh_from_db()
+        share.cancelled_date = datetime.date(2026, 2, 10)
+        share.save()
+        membership = member.memberships.first()
+        self.assertEqual(membership.activation_date, datetime.date(2026, 1, 1))
+        self.assertEqual(membership.deactivation_date, next_week)
+
     def testSyncDeactivatesMembershipWhenSharesInsufficient(self, end_date=None):
         end_date = end_date or datetime.date(2026, 3, 15)
         end_date_str = end_date.strftime('%Y-%m-%d')

@@ -74,10 +74,11 @@ def sync(sender, instance, **kwargs):
                 paid_date=Min('paid_date'),
             )['paid_date']
             # if member has previous membership the current one can't start before the previous ended
-            end_of_last_membership = account.memberships.aggregate(
+            end_of_last_membership = account.memberships.exclude(pk=current_membership.pk).aggregate(
                 deactivation_date=Max('deactivation_date'),
             )['deactivation_date']
-            if end_of_last_membership and end_of_last_membership > activation_date:
+            # no activation date: none of the shares is paid yet
+            if activation_date and end_of_last_membership and end_of_last_membership >= activation_date:
                 activation_date = end_of_last_membership + datetime.timedelta(days=1)
             # update existing membership
             current_membership.activation_date = activation_date
