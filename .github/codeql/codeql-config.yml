@@ -1,0 +1,7 @@
+name: "CodeQL config"
+queries:
+  # Includes the default security queries plus additional security coverage.
+  - uses: security-extended
+# i18n.js is a Django template, not standalone JavaScript.
+paths-ignore:
+  - juntagrico/templates/js/i18n.js
